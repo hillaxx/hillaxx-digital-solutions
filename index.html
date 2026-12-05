@@ -555,11 +555,21 @@ main #technology .stack-card h3{margin:0}
 @media(max-width:620px){#services-pricing .hxsv-btns{grid-template-columns:1fr;gap:.9rem}#services-pricing .hxsv-btn:not(.dl){min-height:92px;padding:1.1rem 1.1rem 1rem;gap:.9rem}#services-pricing .hxsv-ic{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){#services-pricing .hxsv-btn{transition:none!important}}
 </style>
+
+<style id="hillaxx-fast-button-response">
+/* Immediate tactile feedback and reduced tap delay on touch devices. */
+html{-webkit-tap-highlight-color:transparent}
+:where(button:not(:disabled),a[href],[role="button"],.btn,.navcta,.hx-filter,.mini-btn,.switch,.s6-btn,.hx-sales-float,.footer-admin-button,.project-live-domain,.hx-review-actions a){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition-duration:.09s!important}
+:where(button:not(:disabled),a[href],[role="button"]):active{filter:brightness(.96)}
+:where(button:focus-visible,a[href]:focus-visible,[role="button"]:focus-visible){outline:3px solid rgba(198,155,75,.8);outline-offset:3px}
+@media(hover:none){:where(button:not(:disabled),a[href],[role="button"]){-webkit-user-select:none;user-select:none}}
+@media(prefers-reduced-motion:reduce){:where(button,a[href],[role="button"]){transition:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <a aria-label="Hillaxx Digital Solutions home" class="brand" href="#top">
-<img class="mark" src="/logo-89489aac00.webp" alt="" width="40" height="40"/>
+<img class="mark" src="/logo-89489aac00.webp" alt="" width="40" height="40" fetchpriority="high" decoding="async"/>
 <span><strong>HILLAXX</strong><small>DIGITAL SOLUTIONS</small></span></a>
 <nav class="navlinks" id="primary-navigation" aria-label="Main navigation"><a href="#services-pricing">Services</a><a href="#projects">Projects</a><a href="#technology">Technology</a><a href="#why-hillaxx">Why Hillaxx</a><a href="#contact">Contact</a><a class="nav-portal-link" href="/client-portal">Client Portal</a></nav>
 <button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation" onclick="toggleHillaxxNav()"><span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span></button>
