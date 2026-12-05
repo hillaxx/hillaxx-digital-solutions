@@ -2,13 +2,13 @@
    The page script runs normally; when registered as a service worker it provides
    a small, conservative offline cache for public site assets and pages. */
 if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWorkerGlobalScope) {
- const CACHE_NAME = 'hillaxx-public-shell-v5';
+ const CACHE_NAME = 'hillaxx-public-shell-v6';
  const SHELL = [
-  '/privacy-premium.html', '/terms-premium.html',
-  '/client-reviews', '/client-reviews.html', '/portal.css', '/portal-config.js',
+  '/privacy-premium', '/terms-premium',
+  '/client-reviews', '/portal.css', '/portal-config.js',
   '/hillaxx-public-reviews.js'
  ];
- const cacheable = response => response && response.status === 200 &&
+ const cacheable = response => response && response.status === 200 && !response.redirected &&
   (response.type === 'basic' || response.type === 'default');
  self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -36,7 +36,8 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWo
   if (request.mode === 'navigate') {
    event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request) || await cache.match(url.pathname === '/' ? '/index.html' : url.pathname);
+    let cached = await cache.match(request) || await cache.match(url.pathname === '/' ? '/index.html' : url.pathname);
+    if (cached && (cached.redirected || cached.type === 'opaqueredirect')) cached = null;
     try {
      let response;
      if (cached) {
@@ -49,6 +50,7 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWo
       // connection worse; let the initial page request complete normally.
       response = await fetch(request);
      }
+     if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) return response;
      if (cacheable(response)) await cache.put(request, response.clone());
      return response.ok || !cached ? response : cached;
     } catch (_) {

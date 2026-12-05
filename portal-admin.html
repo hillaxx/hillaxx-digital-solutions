@@ -26,5 +26,5 @@
  if(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase){db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(async()=>{adminReady=await verify();if(adminReady)load()},0);else adminReady=false});verify().then(ok=>{adminReady=ok;if(ok)load()})}
 })();
 </script>
-<div style="max-width:1080px;margin:20px auto;padding:0 18px;text-align:center"><a href="/review-admin-premium.html" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#172033;color:#fff;text-decoration:none;font-weight:650">Open client review moderation</a></div>
+<div style="max-width:1080px;margin:20px auto;padding:0 18px;text-align:center"><a href="/review-admin-premium" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#172033;color:#fff;text-decoration:none;font-weight:650">Open client review moderation</a></div>
 </body></html>
