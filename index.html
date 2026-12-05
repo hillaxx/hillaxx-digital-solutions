@@ -358,13 +358,27 @@ footer{background:#10263D!important}
 .hx-filter:focus-visible,.hx-legal-links a:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 .hx-filter-status{display:block!important;color:#536170!important;font-size:12px;margin:0 0 14px!important}
 .project-grid [data-portfolio-category][hidden]{display:none!important}
-.hx-founder-section{padding:76px 0;background:linear-gradient(135deg,#eaf0f3,#f8fafb);border-top:1px solid #e0e7ed;border-bottom:1px solid #e0e7ed}
-.hx-founder-grid{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);align-items:center;gap:clamp(28px,6vw,76px)}
-.hx-founder-image{max-width:340px;border-radius:24px;overflow:hidden;box-shadow:0 22px 55px rgba(20,43,69,.16);background:#dce4e8}
-.hx-founder-image img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.hx-founder-copy p{display:block!important;color:#536170!important;line-height:1.8;margin:13px 0!important;max-width:680px}
-.hx-founder-copy .section-title{margin-bottom:16px}
-.hx-founder-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:22px}
+.hx-founder-section{position:relative;padding:clamp(64px,8vw,100px) 0;background:linear-gradient(135deg,#eef2ed 0%,#f8faf8 54%,#edf1f5 100%);border-top:1px solid #e0e7ed;border-bottom:1px solid #e0e7ed;overflow:hidden}
+.hx-founder-grid{display:grid;grid-template-columns:minmax(230px,360px) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,82px)}
+.hx-founder-image{position:relative;max-width:360px;border-radius:26px;overflow:hidden;box-shadow:0 26px 65px rgba(20,43,69,.19);background:#dce4e8;border:1px solid rgba(255,255,255,.8)}
+.hx-founder-image:after{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.45);border-radius:18px;pointer-events:none}
+.hx-founder-image img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 20%}
+.hx-founder-copy .section-kicker{margin-bottom:13px}
+.hx-founder-copy .section-title{max-width:760px;margin-bottom:17px}
+.hx-founder-copy p{display:block!important;color:#536170!important;line-height:1.82;margin:13px 0!important;max-width:720px}
+.hx-founder-name{display:block;margin:20px 0 3px;color:#102a4b;font-size:clamp(23px,2.6vw,30px);font-weight:850;letter-spacing:-.04em}
+.hx-founder-role{display:block;color:#668052;font-size:12px;font-weight:800;letter-spacing:.045em}
+.hx-founder-signature{margin-top:18px;padding-left:15px;border-left:3px solid #d8ad51;color:#18314b;font-weight:800;line-height:1.6}
+.hx-founder-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:24px}
+.hx-founder-actions .btn{min-height:46px}
+.hx-founder-actions .hx-founder-secondary{background:#fff;border:1px solid #d8e0e8;color:#18314b}
+#why-hillaxx .section-sub{display:block!important;max-width:760px;color:#647286!important;line-height:1.8}
+#why-hillaxx .why-grid article{position:relative;min-height:190px;padding:25px 22px 22px;border:1px solid #e4e9e5;border-radius:19px;background:linear-gradient(145deg,#fff,#f8faf8);box-shadow:0 12px 30px rgba(16,29,26,.045)}
+#why-hillaxx .why-grid article:before{content:attr(data-step);display:inline-grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#fff2d6;color:#876321;font-size:11px;font-weight:900;letter-spacing:.06em}
+#why-hillaxx .why-grid b{margin:16px 0 8px;color:#102a4b;font-size:16px}
+#why-hillaxx .why-grid p{display:block!important;margin:0!important;color:#68778a!important;font-size:13px;line-height:1.75}
+@media(max-width:720px){.hx-founder-grid{grid-template-columns:1fr;gap:30px}.hx-founder-image{max-width:280px;margin:0 auto}.hx-founder-section{padding:56px 0}.hx-founder-copy{text-align:left}.hx-founder-actions{gap:9px}.hx-founder-actions .btn{flex:1 1 190px}}
+@media(prefers-reduced-motion:reduce){.hx-founder-actions .btn{transition:none}}
 .hx-legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:18px auto 4px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);font-size:12px;color:#dce5ed}
 .hx-legal-links a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){.hx-founder-grid{grid-template-columns:1fr}.hx-founder-image{max-width:260px;margin:0 auto}.hx-founder-section{padding:52px 0}.hx-founder-actions{gap:8px}}
@@ -633,25 +647,34 @@ main #technology .stack-card h3{margin:0}
 <section class="why-section" id="why-hillaxx">
 <div class="wrap">
 <div class="section-kicker">A thoughtful development partner</div>
-<h2 class="section-title">A better digital solution starts with your business goals.</h2>
-<p class="section-sub">The right solution is not always the biggest or most complicated one. It is the solution that fits your goals, users, budget and ability to maintain it.</p>
+<h2 class="section-title">Your business deserves more than just a website.</h2>
+<p class="section-sub">Behind every successful digital solution is a clear understanding of the business it serves. We take a business-first approach to websites, applications and systems that solve practical problems, improve operations and create better customer experiences.</p>
 <div class="why-grid">
-<article><b>Understand before building</b><p>We begin with your goals and workflows, then agree on a practical scope.</p></article>
-<article><b>Design for real people</b><p>Clear interfaces and responsive experiences help customers and teams use the solution confidently.</p></article>
-<article><b>Build with transparency</b><p>Deliverables, assumptions, exclusions and payment milestones are explained before development.</p></article>
-<article><b>Plan beyond launch</b><p>Maintenance and future improvements can be discussed so your solution remains useful as needs change.</p></article>
+<article data-step="01"><b>Understand Before Building</b><p>We take time to understand your business, challenges, customers and objectives before recommending a solution.</p></article>
+<article data-step="02"><b>Design for Real People</b><p>We create intuitive, responsive digital experiences that make everyday interactions easier for customers and teams.</p></article>
+<article data-step="03"><b>Build with Transparency</b><p>You understand the proposed features, project scope, costs, deliverables and timelines before development begins.</p></article>
+<article data-step="04"><b>Plan Beyond Launch</b><p>We consider maintenance and future improvements so your digital solution can continue supporting your business as needs change.</p></article>
 </div>
 </div></section>
 <section class="hx-founder-section" id="founder-profile" aria-labelledby="hx-founder-title">
  <div class="wrap hx-founder-grid">
   <div class="hx-founder-image"><img src="/img-d311a2b4df.webp" alt="Hillary Kilonzo, founder of Hillaxx Digital Solutions" loading="lazy" decoding="async" width="640" height="800"></div>
   <div class="hx-founder-copy">
-   <div class="section-kicker">The person behind the work</div>
-   <h2 class="section-title" id="hx-founder-title">A founder-led approach to practical digital solutions.</h2>
-   <p>Hillaxx Digital Solutions is founded by <strong>Hillary Kilonzo</strong>, a Full-Stack Developer and Digital Solutions Consultant.</p>
-   <p>The work centres on understanding the business need first, then shaping a website, application or business system around the people who will use it. Project scope, deliverables, assumptions and timelines are discussed before development begins.</p>
-   <p>Whether the project is a public website or a connected application, the aim is clear communication, usable interfaces and a considered handover.</p>
-   <div class="hx-founder-actions"><a class="btn gold" href="#contact">Discuss a project</a><a class="btn" href="mailto:hillaryk171@gmail.com?subject=Hillaxx%20Digital%20Solutions%20Enquiry">Email Hillary</a></div>
+   <div class="section-kicker">Meet the founder</div>
+   <h2 class="section-title" id="hx-founder-title">Technology with purpose. Solutions with direction.</h2>
+   <p>Hillaxx Digital Solutions was founded by <strong>Hillary Kilonzo</strong> with a clear vision: to make practical, professionally developed digital solutions accessible to businesses, entrepreneurs and organisations.</p>
+   <p>The focus goes beyond attractive designs. Every project begins with understanding the problem, identifying the client's needs and shaping a solution around the people who will use it.</p>
+   <p>From professional websites and online platforms to custom applications and business management systems, the aim is to create useful digital experiences that help organisations operate, connect with customers and move forward.</p>
+   <p>Clear communication, an agreed project scope and a considered handover are important parts of the approach.</p>
+   <span class="hx-founder-name">Hillary Kilonzo</span>
+   <span class="hx-founder-role">Founder · Full-Stack Developer · Digital Solutions Consultant</span>
+   <div class="hx-founder-signature">Understand the business. Build the right solution. Create lasting value.</div>
+   <div class="hx-founder-actions">
+    <a class="btn gold" href="#contact">Discuss a Project</a>
+    <a class="btn" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions.%20I%20would%20like%20to%20discuss%20a%20digital%20solution%20for%20my%20business." target="_blank" rel="noopener">Chat on WhatsApp</a>
+    <a class="btn hx-founder-secondary" href="#projects">View Our Work</a>
+    <a class="btn hx-founder-secondary" href="mailto:hillaryk171@gmail.com?subject=Hillaxx%20Digital%20Solutions%20Enquiry">Email Hillary</a>
+   </div>
   </div>
  </div>
 </section>
