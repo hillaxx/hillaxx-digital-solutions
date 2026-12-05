@@ -18,7 +18,7 @@
   Cache-Control: no-cache
 
 
-/assets/img/*
+/*.webp
   Cache-Control: public, max-age=31536000, immutable
 
 /client-portal*
@@ -37,5 +37,5 @@
   X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow
 
-/assets/icons/*
+/*.png
   Cache-Control: public, max-age=604800

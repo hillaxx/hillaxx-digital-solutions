@@ -2,7 +2,7 @@
    The page script runs normally; when registered as a service worker it provides
    a small, conservative offline cache for public site assets and pages. */
 if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWorkerGlobalScope) {
- const CACHE_NAME = 'hillaxx-public-shell-v4';
+ const CACHE_NAME = 'hillaxx-public-shell-v5';
  const SHELL = [
   '/privacy-premium.html', '/terms-premium.html',
   '/client-reviews', '/client-reviews.html', '/portal.css', '/portal-config.js',

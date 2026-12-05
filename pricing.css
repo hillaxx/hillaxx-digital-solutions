@@ -39,3 +39,31 @@
 @media(max-width:760px){.hxc-grid{grid-template-columns:1fr}.hxc-pillars{grid-template-columns:1fr}.hxc-a{padding-left:1.1rem}.hxc-btns{width:100%}.hxc-btns .hxq-b{flex:1 1 100%}}
 .hxp-more{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:#0b2545;text-decoration:underline;text-underline-offset:4px;margin:0 0 .6rem}.hxp-more[hidden]{display:none}
 section#confidence.hxc{background:linear-gradient(180deg,#07182f,#0b2545)!important;color:#fff!important}#confidence .hxc-pillars li,#confidence .hxc-item{background:#ffffff0d!important}#confidence .hxc-item[open]{background:#ffffff18!important}#confidence .hxc-cta{background:linear-gradient(135deg,#112f57,#0d2347)!important}#confidence h2{color:#fff!important}
+#services-pricing .hxp-off,#services-pricing p.hxp-off,#services-pricing .pricing-reassurance.hxp-off,#services-pricing .section-sub.hxp-off{display:none!important}
+
+.hxsv{padding:clamp(3rem,6vw,5rem) 0;background:#eef2f7}.hxsv-sub{display:block!important;max-width:680px;color:#44546a;line-height:1.6;margin:.6rem 0 1.6rem}
+.hxsv-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.hxsv-card{display:flex;flex-direction:column;gap:.5rem;padding:1.3rem;border:1px solid #dde4ec;border-radius:18px;background:#fff;text-decoration:none;color:#15243a;box-shadow:0 12px 34px #0c234010;transition:transform .25s,box-shadow .25s,border-color .25s}
+.hxsv-card:hover{transform:translateY(-3px);border-color:#d8ad51;box-shadow:0 18px 44px #0c234022}
+.hxsv-card h3{margin:0;font-size:1.12rem}.hxsv-d{display:block!important;color:#44546a;line-height:1.55;font-size:.95rem;flex:1}.hxsv-go{font-weight:800;color:#0b2545;min-height:44px;display:inline-flex;align-items:center}
+.hxsv-more{margin-top:1.4rem}.hxsv-more a{font-weight:800;color:#0b2545;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.hxfaq{padding:clamp(3rem,6vw,4.5rem) 0;background:#fff}.hxfaq p{display:block!important}
+
+/* cleaner home: compact services buttons, tighter sections */
+.hxsv{padding:clamp(2.5rem,5vw,4rem) 0}
+.hxsv-btns{display:grid;gap:.7rem;grid-template-columns:repeat(3,1fr);margin-top:1.2rem}
+.hxsv-btn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:56px;padding:.7rem 1.1rem;border:1px solid #d5dde8;border-radius:14px;background:#fff;color:#0b2545;font-weight:700;font-size:1rem;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s}
+.hxsv-btn:hover{border-color:#d8ad51;transform:translateY(-2px);box-shadow:0 10px 26px #0c234016}
+.hxsv-btn i{font-style:normal;color:#b98a2f;font-size:1.15rem}
+.hxsv-btn.alt{background:transparent;border-style:dashed}
+.hxsv-row{margin-top:.7rem}.hxsv-row .hxsv-btn{max-width:420px}
+.hxsv-dl{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid #d5dde8}
+.hxsv-dlh{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5a6b82;margin-bottom:.7rem}
+.hxsv-dlb{display:grid;gap:.7rem;grid-template-columns:1fr 1fr}
+.hxsv-btn.dl{background:#07182f;color:#fff;border-color:#07182f}.hxsv-btn.dl i{color:#e9c67a}
+.hxc{padding:clamp(2.5rem,5vw,4rem) 0}.hxc-head{margin-bottom:1.4rem}
+.hxc-pillars{margin-bottom:1.4rem}
+.hxc-pillars li{padding:.9rem}.hxc-ic{width:38px;height:38px;margin-bottom:.2rem}
+@media(max-width:900px){.hxsv-btns{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.hxsv-btns,.hxsv-dlb{grid-template-columns:1fr}.hxc-pillars{grid-template-columns:1fr 1fr!important}.hxc-pillars li>span:last-child{font-size:.8rem}.hxc-pillars strong{font-size:.92rem}}
+@media(max-width:760px){main section:not(.hero),body>section:not(.hero){padding-top:42px!important;padding-bottom:42px!important}#hillaxx-client-reviews{padding:42px 5%!important}}
