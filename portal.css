@@ -31,3 +31,10 @@ input,select,textarea{max-width:100%}
 /* Portfolio Manager additions */
 .portfolio-previews,.portfolio-admin-thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.portfolio-previews figure{margin:0;width:112px}.portfolio-previews img,.portfolio-admin-thumbs img{display:block;width:112px;height:88px;object-fit:cover;border:1px solid #dce5ec;border-radius:10px;background:#f3f6f8}.portfolio-previews figcaption{font-size:10px;color:#68798a;overflow-wrap:anywhere}.portfolio-admin-actions{display:flex;flex-wrap:wrap;gap:7px}.portfolio-admin-actions button{font-size:11px;padding:8px 11px;margin:0}.portfolio-admin-item>p{white-space:pre-wrap}.admin-portal #portfolioTab{margin-top:0}.admin-portal #portfolioTab .grid{gap:12px}.admin-portal #portfolioTab .field{margin:8px 0 12px}.admin-portal #portfolioTab .row label{display:inline-flex;align-items:center;gap:7px;margin-right:14px;font-weight:700;color:#43586c}.admin-portal #portfolioTab input[type=checkbox]{width:auto;min-height:0}
 @media(max-width:640px){.portfolio-admin-actions{width:100%}.portfolio-admin-actions button{flex:1}.portfolio-previews figure{width:calc(33.333% - 7px)}.portfolio-previews img{width:100%;height:82px}}
+
+/* Password Show/Hide: keep the toggle a small button inside the field so typed text is visible */
+.password-wrap{position:relative;display:block}
+.password-wrap input{width:100%;padding-right:88px!important}
+.auth-forms form .password-toggle,.password-wrap>.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto!important;min-width:62px;height:40px;min-height:40px!important;margin:0;padding:0 14px;font-size:13px;font-weight:700;line-height:1;border-radius:9px;background:#edf4f6;color:#31536a;border:1px solid #d5e2e8;box-shadow:none;cursor:pointer}
+.auth-forms form .password-toggle:hover,.password-wrap>.password-toggle:hover{transform:translateY(-50%);background:#e2eef2;box-shadow:none}
+.password-wrap>.password-toggle[aria-pressed="true"]{background:#0e8f84;color:#fff;border-color:#0e8f84}
