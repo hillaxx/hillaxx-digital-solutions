@@ -467,6 +467,15 @@ button,a,.navlinks a,.nav-portal-link{touch-action:manipulation}
 #hillaxx-client-reviews{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(216,173,81,.12),transparent 52%),linear-gradient(180deg,#f7f8fb 0%,#f2f4f7 100%)!important;padding-top:82px!important;padding-bottom:82px!important;}
 #hillaxx-client-reviews h2{color:#142b45!important;font-weight:850;letter-spacing:-.035em;text-wrap:balance}
 #hillaxx-review-summary{font-size:13px;font-weight:700;color:#536170!important;}
+
+#hillaxx-review-list .hx-review-card{flex:0 0 calc((100% - 36px)/3);min-width:260px;scroll-snap-align:start;background:#fff;border:1px solid #e4e8ee;border-top:3px solid #c49a43;border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(20,43,69,.065);white-space:normal}
+#hillaxx-review-list .hx-review-stars{color:#c49a43;letter-spacing:.12em;font-size:17px;margin-bottom:13px}
+#hillaxx-review-list .hx-review-quote{margin:0;color:#344054;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+#hillaxx-review-list .hx-review-attribution{margin:17px 0 0;padding-top:12px;border-top:1px solid #edf0f4;color:#7a8797;font-size:12px;font-weight:800}
+#hillaxx-review-list .hx-review-empty{color:#667085;padding:18px}
+@media(max-width:900px){#hillaxx-review-list .hx-review-card{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:640px){#hillaxx-review-list .hx-review-card{flex-basis:min(86%,340px);min-width:0}}
+
 .hx-review-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;max-width:1160px;margin:0 auto;}
 #hillaxx-review-list{display:flex!important;gap:18px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 2px 18px;scrollbar-width:thin;scrollbar-color:#c7a15b transparent;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;}
 #hillaxx-review-list article{flex:0 0 calc((100% - 36px)/3);min-width:260px;scroll-snap-align:start;background:#fff!important;border:1px solid #e4e8ee!important;border-top:3px solid #c49a43!important;border-radius:18px!important;padding:24px!important;box-shadow:0 12px 30px rgba(20,43,69,.065)!important;}
@@ -750,23 +759,50 @@ main #technology .stack-card h3{margin:0}
 </section>
 <section id="confidence" class="hxc" aria-labelledby="hxc-h"><div class="wrap"><header class="hxc-head"><div class="hxc-kicker">Questions &amp; confidence</div><h2 id="hxc-h">Know exactly what to expect before you commit.</h2></header><ul class="hxc-pillars"><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6"/></svg></span><strong>Written quotation</strong><span>Scope and costs confirmed first</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18 M16.5 7.5C15.5 6.3 13.9 5.8 12 5.8c-2.2 0-3.8 1-3.8 2.7 0 4 8 1.9 8 6 0 1.8-1.7 2.8-4.2 2.8-2 0-3.7-.6-4.8-1.9"/></svg></span><strong>50% / 50% payments</strong><span>Deposit, then balance at handover</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8 M12 18v3"/></svg></span><strong>Private client portal</strong><span>Track milestones and updates</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg></span><strong>Direct support</strong><span>WhatsApp or email</span></li></ul><div class="hxc-grid"><details class="hxc-item"><summary><span class="hxc-n">01</span><span class="hxc-q">How does payment work?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">A 50% deposit confirms the agreed scope and reserves your project start. The remaining 50% is due at the agreed handover milestone, before final handover of deliverables and access, as set out in your agreement.</div></details><details class="hxc-item"><summary><span class="hxc-n">02</span><span class="hxc-q">Are the prices final?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Prices are starting guides, not a binding quote. The final price depends on your confirmed requirements, content readiness, integrations, data migration, security, hosting and delivery complexity. Your written quotation confirms deliverables, integrations, hosting and domain costs, third-party fees, timeline and support before you commit.</div></details><details class="hxc-item"><summary><span class="hxc-n">03</span><span class="hxc-q">Are there discounts?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Limited discounts exist: selected startup incentives of up to 5%, eligible community or nonprofit projects of up to 10% on limited-scope packages, and referral rewards as service credits. All are subject to eligibility and availability.</div></details><details class="hxc-item"><summary><span class="hxc-n">04</span><span class="hxc-q">Are hosting, domains and third-party fees included?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Not by default. Domain registration, hosting, subscriptions, payment gateway charges, SMS/email usage and other external expenses are identified separately unless your proposal explicitly includes them.</div></details><details class="hxc-item"><summary><span class="hxc-n">05</span><span class="hxc-q">What does maintenance cover?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Maintenance can include website and application health checks, updates, backup verification, minor content changes, troubleshooting and agreed technical support. The exact services depend on your selected maintenance package, platform access, technical setup and agreed service hours. Hosting, paid licences and third-party subscriptions are charged separately unless your written agreement states that they are included.</div></details><details class="hxc-item"><summary><span class="hxc-n">06</span><span class="hxc-q">How do I choose the right package?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Start with the main outcome you need. Share your business type, users, essential features and any existing platform; a suitable package and scope can then be recommended.</div></details><details class="hxc-item"><summary><span class="hxc-n">07</span><span class="hxc-q">Can I request features outside a package?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Yes. Additional features, pages, integrations and complex workflows can be scoped and priced separately before any extra work is started.</div></details><details class="hxc-item"><summary><span class="hxc-n">08</span><span class="hxc-q">Can a project be delivered in phases?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Where the requirements allow it, a project can be divided into practical phases with separate deliverables and budgets, agreed in the proposal.</div></details><details class="hxc-item"><summary><span class="hxc-n">09</span><span class="hxc-q">Do you guarantee sales or business results?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">No specific commercial result is guaranteed. The work is focused on the agreed design, functionality, quality checks and technical deliverables.</div></details><details class="hxc-item"><summary><span class="hxc-n">10</span><span class="hxc-q">Can I follow my project?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Clients receive a private client portal to view their projects, track milestones, read updates and submit reviews. Access is through an approved account.</div></details><details class="hxc-item"><summary><span class="hxc-n">11</span><span class="hxc-q">How do I get started?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Send an enquiry or message us on WhatsApp. We review your requirements and then provide a written quotation for your approval.</div></details><details class="hxc-item"><summary><span class="hxc-n">12</span><span class="hxc-q">Ownership and revisions?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Review rounds and deliverables are recorded in your accepted written quotation or agreement, and packages list the revision rounds they include. Ownership and handover arrangements, such as source files, credentials, licences and third-party assets, are also specified in that agreement rather than assumed. Changes requested after scope approval may affect cost and delivery time. See the <a href="/terms-premium">terms</a> for detail.</div></details><details class="hxc-item"><summary><span class="hxc-n">13</span><span class="hxc-q">How is my information handled?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Details you send through the enquiry form are sent to Hillaxx&#8217;s connected backend service so we can reply to you. A draft of some answers may be kept in your browser on your own device until you clear it. Read the <a href="/privacy-premium">privacy policy</a> and the <a href="/terms-premium">terms</a> for full detail.</div></details></div></div></section>
 <section class="cta" id="contact"><div class="wrap cta-inner"><div><h2>Ready to win more business online?</h2><p>Share your goals and we will help you identify the right digital solution, understand the scope and take the next step with confidence. Get a clear conversation started about your website, online store, booking platform or business system.</p></div><a class="btn gold" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions%2C%20I%27d%20like%20to%20discuss%20a%20digital%20project.">Get started on WhatsApp ↗</a></div></section>
-<script>
-(()=>{'use strict';
+<script id="hillaxx-public-reviews-loader">
+(()=>{
+ 'use strict';
  const section=document.getElementById('hillaxx-client-reviews');
  const summary=document.getElementById('hillaxx-review-summary');
- if(!section||!summary)return;
+ const list=document.getElementById('hillaxx-review-list');
+ if(!section||!summary||!list)return;
  let started=false;
- const loadScript=(src)=>new Promise((resolve,reject)=>{
+ const loadScript=src=>new Promise((resolve,reject)=>{
    const script=document.createElement('script');script.src=src;script.async=true;
-   script.onload=resolve;script.onerror=()=>reject(new Error('A review component could not be loaded.'));
+   script.onload=resolve;script.onerror=()=>reject(new Error('Could not load '+src));
    document.head.appendChild(script);
  });
+ const render=rows=>{
+   const reviews=Array.isArray(rows)?rows:[];
+   if(!reviews.length){summary.textContent='No approved client reviews have been published yet.';list.innerHTML='<p class="hx-review-empty">Approved client reviews will appear here once published.</p>';return;}
+   const average=reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length;
+   summary.textContent=average.toFixed(1)+' / 5 average across '+reviews.length+' approved '+(reviews.length===1?'review':'reviews');
+   list.replaceChildren();
+   reviews.forEach(r=>{
+     const article=document.createElement('article');article.className='hx-review-card';
+     const stars=document.createElement('div');stars.className='hx-review-stars';stars.setAttribute('aria-label',String(r.rating)+' out of 5 stars');stars.textContent='★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)));
+     const quote=document.createElement('p');quote.className='hx-review-quote';quote.textContent=r.review_text||'';
+     const attribution=document.createElement('p');attribution.className='hx-review-attribution';attribution.textContent=(r.show_name&&r.display_name)?r.display_name:'Verified client';
+     article.append(stars,quote,attribution);list.append(article);
+   });
+ };
  const start=async()=>{
    if(started)return;started=true;
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0');await loadScript('portal-config.js');await loadScript('hillaxx-public-reviews.js');}
-   catch(error){summary.textContent='Client reviews are temporarily unavailable. Please try again later.';}
+   try{
+     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0');
+     await loadScript('portal-config.js');
+     const cfg=window.HILLAXX_PORTAL_CONFIG||{};
+     if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)throw new Error('Supabase public configuration is missing.');
+     const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+     const {data,error}=await db.from('hillaxx_client_reviews').select('rating,review_text,status,display_name,show_name,created_at').eq('status','approved').order('created_at',{ascending:false});
+     if(error)throw error;render(data||[]);
+   }catch(error){
+     console.error('HILLAXX public reviews:',error);
+     summary.textContent='Client reviews are temporarily unavailable. Please try again later.';
+     list.innerHTML='<p class="hx-review-empty">We could not load the published reviews right now. Please try again later.</p>';
+   }
  };
- if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();start();}},{rootMargin:'700px 0px'});observer.observe(section);}else{start();}
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();start();}},{rootMargin:'700px 0px'});observer.observe(section);}else start();
 })();
 </script>
 </main>
