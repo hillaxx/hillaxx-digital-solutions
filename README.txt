@@ -33,7 +33,7 @@ The migration changes only client profiles whose current status is pending, sett
 
 3. DISABLE EMAIL CONFIRMATION FOR OPTION A
 In Supabase Dashboard → Authentication → Sign In / Providers → Email (wording may vary), turn OFF the Confirm email / Email confirmations requirement and save.
-This is necessary because Supabase must return an authenticated session immediately after signup. Do not change the Site URL or existing redirect allowlist for this task.
+This is necessary because Supabase must return an authenticated session immediately after signup. Do not change the Site URL unnecessarily. Confirm the existing Redirect URL allowlist includes the exact client portal callback URL, for example https://hillaxx-digital-solution.pages.dev/client-portal.html (and any actual custom-domain equivalent). Preserve all existing allowlist entries; do not delete them.
 
 4. DEPLOY THE EDGE FUNCTION
 Using the Supabase CLI linked to the existing HILLAXX project, deploy the function folder:
@@ -50,7 +50,7 @@ In Supabase Dashboard → Edge Functions → Secrets, add:
 Use your own verified sending domain. Resend's test sender may only deliver to permitted test recipients. Never put the Resend key in HTML, GitHub, portal-config.js, or chat. Never use a Supabase service-role key for this feature.
 
 6. DEPLOY THE TWO HTML FILES
-Replace only client-portal.html and portal-admin.html in the root of the existing GitHub repository. Keep index.html, portal-config.js, portal.css, reviews, portfolio files, SQL history and all other assets unchanged. Allow Cloudflare Pages to finish deploying.
+Replace only client-portal.html and portal-admin.html in the root of the existing GitHub repository. The client portal now includes a complete password-reset screen: clients request a reset link, open it, enter and confirm a new password, and then sign in with the new password. Existing account IDs, projects and assignments are retained. Keep index.html, portal-config.js, portal.css, reviews, portfolio files, SQL history and all other assets unchanged. Allow Cloudflare Pages to finish deploying.
 
 7. TEST WITH A BRAND-NEW EMAIL ADDRESS
 - Keep the admin dashboard open in another browser/device, signed in as the existing administrator.
