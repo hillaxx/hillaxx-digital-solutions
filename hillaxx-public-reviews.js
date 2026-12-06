@@ -63,14 +63,14 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWo
   event.respondWith((async () => {
    const cache = await caches.open(CACHE_NAME);
    const cached = await cache.match(request);
-   if (cached) return cached;
-   try {
-    const response = await fetch(request);
+   const hashed = /\/(?:img|logo)-[0-9a-f]{8,}\.webp$/i.test(url.pathname);
+   if (cached && hashed) return cached;
+   const refresh = fetch(request).then(async response => {
     if (cacheable(response)) await cache.put(request, response.clone());
     return response;
-   } catch (_) {
-    return new Response('', {status:504,statusText:'Offline'});
-   }
+   }).catch(() => null);
+   if (cached) { event.waitUntil(refresh); return cached; }
+   return (await refresh) || new Response('', {status:504,statusText:'Offline'});
   })());
  });
 } else {

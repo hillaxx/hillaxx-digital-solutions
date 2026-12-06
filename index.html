@@ -358,27 +358,13 @@ footer{background:#10263D!important}
 .hx-filter:focus-visible,.hx-legal-links a:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 .hx-filter-status{display:block!important;color:#536170!important;font-size:12px;margin:0 0 14px!important}
 .project-grid [data-portfolio-category][hidden]{display:none!important}
-.hx-founder-section{position:relative;padding:clamp(64px,8vw,100px) 0;background:linear-gradient(135deg,#eef2ed 0%,#f8faf8 54%,#edf1f5 100%);border-top:1px solid #e0e7ed;border-bottom:1px solid #e0e7ed;overflow:hidden}
-.hx-founder-grid{display:grid;grid-template-columns:minmax(230px,360px) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,82px)}
-.hx-founder-image{position:relative;max-width:360px;border-radius:26px;overflow:hidden;box-shadow:0 26px 65px rgba(20,43,69,.19);background:#dce4e8;border:1px solid rgba(255,255,255,.8)}
-.hx-founder-image:after{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.45);border-radius:18px;pointer-events:none}
-.hx-founder-image img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 20%}
-.hx-founder-copy .section-kicker{margin-bottom:13px}
-.hx-founder-copy .section-title{max-width:760px;margin-bottom:17px}
-.hx-founder-copy p{display:block!important;color:#536170!important;line-height:1.82;margin:13px 0!important;max-width:720px}
-.hx-founder-name{display:block;margin:20px 0 3px;color:#102a4b;font-size:clamp(23px,2.6vw,30px);font-weight:850;letter-spacing:-.04em}
-.hx-founder-role{display:block;color:#668052;font-size:12px;font-weight:800;letter-spacing:.045em}
-.hx-founder-signature{margin-top:18px;padding-left:15px;border-left:3px solid #d8ad51;color:#18314b;font-weight:800;line-height:1.6}
-.hx-founder-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:24px}
-.hx-founder-actions .btn{min-height:46px}
-.hx-founder-actions .hx-founder-secondary{background:#fff;border:1px solid #d8e0e8;color:#18314b}
-#why-hillaxx .section-sub{display:block!important;max-width:760px;color:#647286!important;line-height:1.8}
-#why-hillaxx .why-grid article{position:relative;min-height:190px;padding:25px 22px 22px;border:1px solid #e4e9e5;border-radius:19px;background:linear-gradient(145deg,#fff,#f8faf8);box-shadow:0 12px 30px rgba(16,29,26,.045)}
-#why-hillaxx .why-grid article:before{content:attr(data-step);display:inline-grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#fff2d6;color:#876321;font-size:11px;font-weight:900;letter-spacing:.06em}
-#why-hillaxx .why-grid b{margin:16px 0 8px;color:#102a4b;font-size:16px}
-#why-hillaxx .why-grid p{display:block!important;margin:0!important;color:#68778a!important;font-size:13px;line-height:1.75}
-@media(max-width:720px){.hx-founder-grid{grid-template-columns:1fr;gap:30px}.hx-founder-image{max-width:280px;margin:0 auto}.hx-founder-section{padding:56px 0}.hx-founder-copy{text-align:left}.hx-founder-actions{gap:9px}.hx-founder-actions .btn{flex:1 1 190px}}
-@media(prefers-reduced-motion:reduce){.hx-founder-actions .btn{transition:none}}
+.hx-founder-section{padding:76px 0;background:linear-gradient(135deg,#eaf0f3,#f8fafb);border-top:1px solid #e0e7ed;border-bottom:1px solid #e0e7ed}
+.hx-founder-grid{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);align-items:center;gap:clamp(28px,6vw,76px)}
+.hx-founder-image{max-width:340px;border-radius:24px;overflow:hidden;box-shadow:0 22px 55px rgba(20,43,69,.16);background:#dce4e8}
+.hx-founder-image img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.hx-founder-copy p{display:block!important;color:#536170!important;line-height:1.8;margin:13px 0!important;max-width:680px}
+.hx-founder-copy .section-title{margin-bottom:16px}
+.hx-founder-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:22px}
 .hx-legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:18px auto 4px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);font-size:12px;color:#dce5ed}
 .hx-legal-links a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){.hx-founder-grid{grid-template-columns:1fr}.hx-founder-image{max-width:260px;margin:0 auto}.hx-founder-section{padding:52px 0}.hx-founder-actions{gap:8px}}
@@ -403,7 +389,7 @@ footer{background:#10263D!important}
    buttons.forEach(button=>{const active=button===activeButton;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',active?'true':'false')});
    let visible=0;
    cards.forEach(card=>{const show=activeKey==='all'||card.dataset.portfolioCategory===activeKey;card.hidden=!show;if(show)visible++});
-   status.textContent=visible===0?`No ${names[activeKey]||'projects'} are published in this category yet.`:`Showing ${visible} ${visible===1?'project':'projects'} in ${names[activeKey]||'this category'}. ${shouldNavigate?'Opening the matching projects.':'Select a category to view matching projects.'}`;
+   status.textContent=visible===0?`No ${names[activeKey]||'projects'} are published in this category yet.`:`Showing ${visible} ${visible===1?'project':'projects'} in ${names[activeKey]||'this category'}. ${shouldNavigate?'Opening the matching project slides.':'Select a category to jump directly to its project slides.'}`;
    if(shouldNavigate&&visible){const destination=document.querySelector(destinations[activeKey]||destinations.all);if(destination){window.setTimeout(()=>destination.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),40)}}
   };
   buttons.forEach(button=>button.addEventListener('click',()=>applyFilter(button.dataset.portfolioFilter,true)));
@@ -555,21 +541,61 @@ main #technology .stack-card h3{margin:0}
 @media(max-width:620px){#services-pricing .hxsv-btns{grid-template-columns:1fr;gap:.9rem}#services-pricing .hxsv-btn:not(.dl){min-height:92px;padding:1.1rem 1.1rem 1rem;gap:.9rem}#services-pricing .hxsv-ic{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){#services-pricing .hxsv-btn{transition:none!important}}
 </style>
-
-<style id="hillaxx-fast-button-response">
-/* Immediate tactile feedback and reduced tap delay on touch devices. */
-html{-webkit-tap-highlight-color:transparent}
-:where(button:not(:disabled),a[href],[role="button"],.btn,.navcta,.hx-filter,.mini-btn,.switch,.s6-btn,.hx-sales-float,.footer-admin-button,.project-live-domain,.hx-review-actions a){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition-duration:.09s!important}
-:where(button:not(:disabled),a[href],[role="button"]):active{filter:brightness(.96)}
-:where(button:focus-visible,a[href]:focus-visible,[role="button"]:focus-visible){outline:3px solid rgba(198,155,75,.8);outline-offset:3px}
-@media(hover:none){:where(button:not(:disabled),a[href],[role="button"]){-webkit-user-select:none;user-select:none}}
-@media(prefers-reduced-motion:reduce){:where(button,a[href],[role="button"]){transition:none!important}}
+<style id="hillaxx-founder-premium">
+/* ---------- A thoughtful development partner ---------- */
+#why-hillaxx.hxp{background:linear-gradient(180deg,#f7f9fc 0%,#eef2f7 100%)}
+#why-hillaxx .hxp-head{max-width:820px}
+#why-hillaxx .hxp-head .section-title{margin-bottom:14px}
+#why-hillaxx .hxp-lead{display:block!important;color:#44546a!important;font-size:1.04rem;line-height:1.75;margin:0 0 12px!important}
+#why-hillaxx .hxp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem;margin-top:2.2rem}
+#why-hillaxx .hxp-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #dde4ec;border-radius:20px;padding:1.5rem 1.35rem 1.6rem!important;box-shadow:0 14px 36px rgba(12,35,64,.07);overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#why-hillaxx .hxp-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#b98a2f,#f1d58a,#b98a2f)}
+#why-hillaxx .hxp-card:hover{transform:translateY(-4px);border-color:#d8ad51;box-shadow:0 22px 48px rgba(12,35,64,.13)}
+#why-hillaxx .hxp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem}
+#why-hillaxx .hxp-ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#f0c96b;background:linear-gradient(145deg,#0a1d38,#12294b);box-shadow:0 8px 20px rgba(7,24,47,.22)}
+#why-hillaxx .hxp-num{font-size:1.9rem;font-weight:800;letter-spacing:-.04em;color:#d8ad5166;line-height:1}
+#why-hillaxx .hxp-card h3{margin:0 0 .55rem;font-size:1.1rem;line-height:1.25;letter-spacing:-.015em;color:#0b2545}
+#why-hillaxx .hxp-card p{display:block!important;margin:0!important;color:#536170!important;font-size:.95rem;line-height:1.65}
+@media(max-width:1000px){#why-hillaxx .hxp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#why-hillaxx .hxp-grid{grid-template-columns:1fr;gap:.9rem;margin-top:1.6rem}#why-hillaxx .hxp-card{padding:1.3rem 1.2rem 1.4rem!important}}
+/* ---------- Meet the founder ---------- */
+#founder-profile.hxf{position:relative;padding:clamp(60px,8vw,104px) 0!important;color:#e8eef7;background:radial-gradient(900px 420px at 12% 0%,rgba(15,118,110,.28),transparent 60%),radial-gradient(700px 360px at 100% 100%,rgba(216,173,81,.14),transparent 60%),linear-gradient(145deg,#06152b 0%,#0b2240 55%,#0a1c36 100%);border:0;overflow:hidden}
+#founder-profile .hxf-grid{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,84px)}
+#founder-profile .hxf-media{position:relative;justify-self:center;width:100%;max-width:400px}
+#founder-profile .hxf-media::before{content:"";position:absolute;inset:18px -16px -16px 18px;border:1.5px solid rgba(216,173,81,.55);border-radius:30px;z-index:0}
+#founder-profile .hxf-frame{position:relative;z-index:1;margin:0;border-radius:28px;overflow:hidden;background:#dce4e8;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
+#founder-profile .hxf-frame img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+#founder-profile .hxf-kicker{font-size:.72rem;font-weight:850;letter-spacing:.2em;text-transform:uppercase;color:#f0c96b}
+#founder-profile .hxf-title{color:#fff!important;margin:.7rem 0 1.2rem;font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.1;letter-spacing:-.035em;color:#fff}
+#founder-profile .hxf-id{display:flex;flex-direction:column;gap:.15rem;margin:0 0 1.2rem;padding-left:1rem;border-left:3px solid #d8ad51}
+#founder-profile .hxf-id h3{margin:0;font-size:1.35rem;color:#fff!important;letter-spacing:-.015em}
+#founder-profile .hxf-copy p{display:block!important;color:#c9d6e8!important;font-size:1.02rem;line-height:1.75;margin:0 0 .9rem!important;max-width:680px}
+#founder-profile .hxf-copy .hxf-role{color:#f0c96b!important;font-size:.92rem;font-weight:700;margin:0!important;letter-spacing:.01em}
+#founder-profile .hxf-copy .hxf-close{margin:1.3rem 0 0!important;padding:1rem 1.2rem;border-radius:14px;background:rgba(216,173,81,.1);border:1px solid rgba(216,173,81,.4);color:#fff!important;font-weight:750;font-size:1.05rem;line-height:1.5;max-width:680px}
+#founder-profile .hxf-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.6rem}
+#founder-profile .hxf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:.8rem 1.4rem;border-radius:999px;font-weight:800;font-size:.95rem;text-decoration:none;border:1.5px solid transparent;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+#founder-profile .hxf-btn:hover{transform:translateY(-2px)}
+#founder-profile .hxf-btn.primary{background:#f59e0b;color:#142b45;box-shadow:0 12px 28px rgba(245,158,11,.3)}
+#founder-profile .hxf-btn.wa{background:#25d366;color:#06301a;box-shadow:0 12px 28px rgba(37,211,102,.25)}
+#founder-profile .hxf-btn.ghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.28)}
+#founder-profile .hxf-btn.ghost:hover{border-color:#f0c96b;background:rgba(240,201,107,.1)}
+#founder-profile .hxf-proof{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-top:1.5rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.14);font-size:.85rem;color:#9db0c9}
+#founder-profile .hxf-proof a{color:#f0c96b;text-decoration:underline;text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center}
+#founder-profile .hxf-proof a:hover{color:#fff}
+@media(max-width:860px){#founder-profile .hxf-grid{grid-template-columns:1fr;gap:2.6rem}#founder-profile .hxf-media{max-width:330px}#founder-profile .hxf-copy{text-align:left}}
+@media(max-width:560px){#founder-profile.hxf{padding:52px 0!important}#founder-profile .hxf-media{max-width:290px}#founder-profile .hxf-media::before{inset:14px -10px -12px 14px}#founder-profile .hxf-actions{flex-direction:column}#founder-profile .hxf-btn{width:100%}#founder-profile .hxf-title{font-size:1.85rem}}
+@media(prefers-reduced-motion:reduce){#why-hillaxx .hxp-card,#founder-profile .hxf-btn{transition:none!important}}
+</style>
+<style id="hillaxx-private-projects">
+/* Neutral branded header for project cards whose screenshots are withheld for privacy */
+.project-card .hxpc{display:grid;place-items:center;height:150px;color:#f0c96b;background:radial-gradient(420px 160px at 20% 0%,rgba(15,118,110,.35),transparent 65%),radial-gradient(300px 140px at 100% 100%,rgba(216,173,81,.18),transparent 65%),linear-gradient(145deg,#06152b,#0f2a4c);border-bottom:3px solid #d8ad51;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.project-card .hxpc svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <a aria-label="Hillaxx Digital Solutions home" class="brand" href="#top">
-<img class="mark" src="/logo-89489aac00.webp" alt="" width="40" height="40" fetchpriority="high" decoding="async"/>
+<img class="mark" src="/logo-89489aac00.webp" alt="" width="40" height="40"/>
 <span><strong>HILLAXX</strong><small>DIGITAL SOLUTIONS</small></span></a>
 <nav class="navlinks" id="primary-navigation" aria-label="Main navigation"><a href="#services-pricing">Services</a><a href="#projects">Projects</a><a href="#technology">Technology</a><a href="#why-hillaxx">Why Hillaxx</a><a href="#contact">Contact</a><a class="nav-portal-link" href="/client-portal">Client Portal</a></nav>
 <button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation" onclick="toggleHillaxxNav()"><span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span></button>
@@ -609,18 +635,20 @@ html{-webkit-tap-highlight-color:transparent}
 </div><p class="hx-filter-status" id="hxPortfolioStatus" role="status" aria-live="polite">Loading portfolio categories…</p>
 <div class="project-grid" id="hxProjectGrid">
 <article class="project-card" data-portfolio-category="website">
+<div class="hxpc hxpc-web" aria-hidden="true"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div>
 <div class="project-content"><div class="project-meta"><span class="project-tag">Live public website</span><span class="project-tag">Responsive web</span></div>
 <h3>ILATU Welfare &amp; Development Association</h3>
 <p>A public-facing association website designed to communicate the organisation's purpose, welfare values, leadership, activities and membership pathways.</p>
 <ul class="project-points"><li>Responsive mobile-first presentation</li><li>Organisation and community messaging</li><li>Navigation and leadership information</li><li>Membership and contact pathways</li><li>Gallery and privacy information</li><li>Clear calls to action</li></ul>
-<details class="project-details"><summary>Read the case study</summary><p><b>Challenge:</b> Present the association clearly and make key information easier to find on mobile devices. <b>Solution:</b> A branded public website with structured sections, navigation, leadership information and direct engagement pathways. <b>Evidence:</b> The public-facing website is available at <b>ilatu-impact.netlify.app</b>. <b>Outcome:</b> The project presents the association's information and engagement pathways; no traffic or conversion claims are made.</p></details>
+<details class="project-details"><summary>Read the case study</summary><p><b>Challenge:</b> Present the association clearly and make key information easier to find on mobile devices. <b>Solution:</b> A branded public website with structured sections, navigation, leadership information and direct engagement pathways. <b>Evidence:</b> The live public website can be visited using the link on this card. Screenshots are not shown here, to protect the organisation&#8217;s privacy. <b>Outcome:</b> A live public website is evidenced at <b>ilatu-impact.netlify.app</b>; no traffic or conversion claims are made.</p></details>
 <div class="project-live-panel" aria-label="Live ILATU Welfare website"><div class="project-live-label"><span class="live-pulse" aria-hidden="true"></span> LIVE WEBSITE</div><a class="project-live-domain" href="https://ilatu-impact.netlify.app/" target="_self" aria-label="Open the live ILATU Welfare and Development Association website">Open live website <span aria-hidden="true">↗</span></a><div class="project-live-caption">Visit the public association website</div></div></div></article>
 <article class="project-card" data-portfolio-category="application">
+<div class="hxpc hxpc-app" aria-hidden="true"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></div>
 <div class="project-content"><div class="project-meta"><span class="project-tag">Web application</span><span class="project-tag">Membership &amp; finance</span></div>
 <h3>IWDA Connect</h3>
 <p>A membership and financial management application designed to support member records, contributions, payments, penalties, receipts, statements and organisational oversight.</p>
 <ul class="project-points"><li>Member dashboard and overview</li><li>Contribution and payment workflows</li><li>Penalties and outstanding balances</li><li>Receipts and statements</li><li>Financial management and fund balances</li><li>Realtime connection indicator</li></ul>
-<details class="project-details"><summary>Read the case study</summary><p><b>Challenge:</b> Bring membership administration and financial record workflows into a unified application. <b>Solution:</b> A connected member-facing and administrative platform with dashboards and financial management views. <b>Evidence:</b> The project is described through its membership and financial-management workflows. <b>Outcome:</b> The application is presented as a connected member-facing and administrative platform; no claims are made about independent audits, financial accuracy or user adoption.</p></details>
+<details class="project-details"><summary>Read the case study</summary><p><b>Challenge:</b> Bring membership administration and financial record workflows into a unified application. <b>Solution:</b> A connected member-facing and administrative platform with dashboards and financial management views. <b>Evidence:</b> IWDA Connect is a live web application in real use. Screenshots are not shown here because the platform handles members&#8217; private and financial information. <b>Outcome:</b> No claims are made about independent audits, financial accuracy or user adoption.</p></details>
 <div class="project-live-panel" aria-label="Live IWDA Connect application"><div class="project-live-label"><span class="live-pulse" aria-hidden="true"></span> LIVE WEB APPLICATION</div><a class="project-live-domain" href="https://iwdaconnect.netlify.app/" target="_self" aria-label="Open the live IWDA Connect member application">Open IWDA Connect <span aria-hidden="true">↗</span></a><div class="project-live-caption">Visit the member dashboard and application</div></div>
 </div></article>
 <article class="project-card" data-portfolio-category="ecommerce">
@@ -635,7 +663,9 @@ html{-webkit-tap-highlight-color:transparent}
 
 
 </div><section id="hxJoselleProjectSlides" aria-label="Joselle Online Store project slides" class="project-evidence-section"><div class="project-evidence-heading"><h3>Joselle Online Store</h3><p>A swipeable walkthrough of storefront pages, product details, shopping bag, checkout enquiry and store administration screens.</p></div><div class="project-slider-controls"><button aria-label="Previous joselle screenshots" class="mini-btn" onclick="document.getElementById('joselleGalleryTrack').scrollBy({left:-340,behavior:'smooth'})" type="button">← Previous</button><button aria-label="Next joselle screenshots" class="mini-btn" onclick="document.getElementById('joselleGalleryTrack').scrollBy({left:340,behavior:'smooth'})" type="button">Next →</button></div><div aria-label="Joselle Online Store screenshot slides" class="project-gallery-slider" id="joselleGalleryTrack" role="group"><figure class="gallery-item"><img alt="Joselle online store product catalogue showing women’s and men’s fashion products" decoding="async" height="2832" loading="lazy" data-hx-reuse-image="hx-joselle-catalogue-cover" width="1418"/><figcaption>Joselle product catalogue · Women and men · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle online store homepage with brand introduction and seasonal hero" decoding="async" height="2832" loading="lazy" src="/img-77521ae576.webp" width="1418"/><figcaption>Joselle homepage · Brand hero · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle online store seasonal campaign and shopping category cards" decoding="async" height="2832" loading="lazy" src="/img-e110002e9a.webp" width="1418"/><figcaption>Joselle collections · Shopping categories · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle online store product grid featuring kidswear and accessories" decoding="async" height="2706" loading="lazy" src="/img-5f5f7e13c2.webp" width="1418"/><figcaption>Joselle product catalogue · Kids and accessories · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle storefront footer and WhatsApp contact section" decoding="async" height="2664" loading="lazy" src="/img-27a511333a.webp" width="1418"/><figcaption>Joselle storefront footer and WhatsApp contact section · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle shopping bag showing selected products and subtotal" decoding="async" height="2664" loading="lazy" src="/img-a7bd14f9dc.webp" width="1418"/><figcaption>Joselle shopping bag showing selected products and subtotal · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle women’s occasion dress product details" decoding="async" height="2664" loading="lazy" src="/img-7ba24a99fe.webp" width="1418"/><figcaption>Joselle women’s occasion dress product details · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle children’s day-out set product details" decoding="async" height="2664" loading="lazy" src="/img-b7cc950211.webp" width="1418"/><figcaption>Joselle children’s day-out set product details · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle men’s casual T-shirt product details" decoding="async" height="2664" loading="lazy" src="/img-901a3c7523.webp" width="1418"/><figcaption>Joselle men’s casual T-shirt product details · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle men’s casual T-shirt product details with quantity control" decoding="async" height="2664" loading="lazy" src="/img-82946b0770.webp" width="1418"/><figcaption>Joselle men’s casual T-shirt product details with quantity control · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle essential smart polo product details" decoding="async" height="2664" loading="lazy" src="/img-7a779a876b.webp" width="1418"/><figcaption>Joselle essential smart polo product details · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle store administrator sign-in screen" decoding="async" height="2664" loading="lazy" src="/img-8143e5cf7e.webp" width="1418"/><figcaption>Joselle store administrator sign-in screen · HD portfolio image</figcaption></figure><figure class="gallery-item"><img alt="Joselle online store checkout enquiry form with customer details and WhatsApp order handoff" decoding="async" height="1344" loading="lazy" src="/img-e7fb434879.webp" width="709"/><figcaption>Joselle checkout enquiry · Customer details and WhatsApp order handoff · HD portfolio image</figcaption></figure></div></section>
-
+<div class="section-kicker" style="margin-top:38px">Project screenshot gallery</div>
+<h3 class="section-title" style="font-size:24px">A closer look at the interfaces.</h3>
+<p class="cred-note"></p>
 </div></section>
 <section class="stack-section" id="technology"><div class="wrap">
 <div class="section-kicker">Tools &amp; implementation</div><h2 class="section-title">Technology Behind Our Web &amp; Application Projects</h2>
@@ -650,39 +680,37 @@ html{-webkit-tap-highlight-color:transparent}
 </div>
 <p class="cred-note"></p>
 </div></section>
-<section class="why-section" id="why-hillaxx">
+<section class="why-section hxp" id="why-hillaxx" aria-labelledby="hxp-title">
 <div class="wrap">
-<div class="section-kicker">A thoughtful development partner</div>
-<h2 class="section-title">Your business deserves more than just a website.</h2>
-<p class="section-sub">Behind every successful digital solution is a clear understanding of the business it serves. We take a business-first approach to websites, applications and systems that solve practical problems, improve operations and create better customer experiences.</p>
-<div class="why-grid">
-<article data-step="01"><b>Understand Before Building</b><p>We take time to understand your business, challenges, customers and objectives before recommending a solution.</p></article>
-<article data-step="02"><b>Design for Real People</b><p>We create intuitive, responsive digital experiences that make everyday interactions easier for customers and teams.</p></article>
-<article data-step="03"><b>Build with Transparency</b><p>You understand the proposed features, project scope, costs, deliverables and timelines before development begins.</p></article>
-<article data-step="04"><b>Plan Beyond Launch</b><p>We consider maintenance and future improvements so your digital solution can continue supporting your business as needs change.</p></article>
-</div>
+<header class="hxp-head"><div class="section-kicker">A thoughtful development partner</div>
+<h2 class="section-title" id="hxp-title">Your business deserves more than just a website.</h2>
+<p class="hxp-lead">Behind every successful digital solution is a clear understanding of the business it serves.</p>
+<p class="hxp-lead">At Hillaxx Digital Solutions, we combine technical expertise with a business-first approach to create websites, applications and business systems that solve practical problems, improve operations and create better customer experiences.</p></header>
+<div class="hxp-grid"><article class="hxp-card"><div class="hxp-top"><span class="hxp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span><span class="hxp-num" aria-hidden="true">01</span></div><h3>Understand Before Building</h3><p>We take time to understand your business, challenges, customers and objectives before recommending a solution.</p></article><article class="hxp-card"><div class="hxp-top"><span class="hxp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span><span class="hxp-num" aria-hidden="true">02</span></div><h3>Design for Real People</h3><p>We create intuitive, responsive digital experiences that make everyday interactions easier for customers and teams.</p></article><article class="hxp-card"><div class="hxp-top"><span class="hxp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14l2 2 3.5-3.5"/></svg></span><span class="hxp-num" aria-hidden="true">03</span></div><h3>Build with Transparency</h3><p>You understand the proposed features, project scope, costs, deliverables and timelines before development begins.</p></article><article class="hxp-card"><div class="hxp-top"><span class="hxp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="hxp-num" aria-hidden="true">04</span></div><h3>Plan Beyond Launch</h3><p>We consider scalability, maintenance and future improvements so your digital investment can continue supporting your business.</p></article></div>
 </div></section>
-<section class="hx-founder-section" id="founder-profile" aria-labelledby="hx-founder-title">
- <div class="wrap hx-founder-grid">
-  <div class="hx-founder-image"><img src="/img-d311a2b4df.webp" alt="Hillary Kilonzo, founder of Hillaxx Digital Solutions" loading="lazy" decoding="async" width="640" height="800"></div>
-  <div class="hx-founder-copy">
-   <div class="section-kicker">Meet the founder</div>
-   <h2 class="section-title" id="hx-founder-title">Technology with purpose. Solutions with direction.</h2>
-   <p>Hillaxx Digital Solutions was founded by <strong>Hillary Kilonzo</strong> with a clear vision: to make practical, professionally developed digital solutions accessible to businesses, entrepreneurs and organisations.</p>
-   <p>The focus goes beyond attractive designs. Every project begins with understanding the problem, identifying the client's needs and shaping a solution around the people who will use it.</p>
-   <p>From professional websites and online platforms to custom applications and business management systems, the aim is to create useful digital experiences that help organisations operate, connect with customers and move forward.</p>
-   <p>Clear communication, an agreed project scope and a considered handover are important parts of the approach.</p>
-   <span class="hx-founder-name">Hillary Kilonzo</span>
-   <span class="hx-founder-role">Founder · Full-Stack Developer · Digital Solutions Consultant</span>
-   <div class="hx-founder-signature">Understand the business. Build the right solution. Create lasting value.</div>
-   <div class="hx-founder-actions">
-    <a class="btn gold" href="#contact">Discuss a Project</a>
-    <a class="btn" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions.%20I%20would%20like%20to%20discuss%20a%20digital%20solution%20for%20my%20business." target="_blank" rel="noopener">Chat on WhatsApp</a>
-    <a class="btn hx-founder-secondary" href="#projects">View Our Work</a>
-    <a class="btn hx-founder-secondary" href="mailto:hillaryk171@gmail.com?subject=Hillaxx%20Digital%20Solutions%20Enquiry">Email Hillary</a>
-   </div>
-  </div>
- </div>
+<section class="hxf" id="founder-profile" aria-labelledby="hx-founder-title">
+<div class="wrap hxf-grid">
+<div class="hxf-media"><figure class="hxf-frame"><img src="/img-d311a2b4df.webp" alt="Hillary Kilonzo, founder of Hillaxx Digital Solutions" loading="lazy" decoding="async" width="640" height="800"></figure></div>
+<div class="hxf-copy">
+<div class="hxf-kicker">Meet the founder</div>
+<h2 class="hxf-title" id="hx-founder-title">Technology with purpose. Solutions with direction.</h2>
+<div class="hxf-id"><h3>Hillary Kilonzo</h3><p class="hxf-role">Founder &middot; Full-Stack Developer &middot; Digital Solutions Consultant</p></div>
+<p>Hillaxx Digital Solutions was founded by Hillary Kilonzo with a clear vision: to make practical, professionally developed digital solutions accessible to businesses, entrepreneurs and organisations.</p>
+<p>The focus goes beyond attractive designs. Every project begins with understanding the problem, identifying the client&#8217;s needs and developing a solution that delivers practical value.</p>
+<p>From professional websites and online platforms to custom applications and integrated business management systems, the goal is to create digital experiences that help businesses operate, connect with customers and grow.</p>
+<p>Clients should experience clear communication, agreed deliverables and a considered approach throughout the development process.</p>
+<p class="hxf-close">Understand the business. Build the right solution. Create lasting value.</p>
+<div class="hxf-actions">
+<a class="hxf-btn primary" href="#contact">Discuss a Project</a>
+<a class="hxf-btn wa" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions.%20I%20would%20like%20to%20discuss%20a%20digital%20solution%20for%20my%20business." target="_blank" rel="noopener">Chat on WhatsApp</a>
+<a class="hxf-btn ghost" href="#projects">View Our Work</a>
+<a class="hxf-btn ghost" href="mailto:hillaryk171@gmail.com?subject=Hillaxx%20Digital%20Solutions%20Enquiry">Email Hillary</a>
+</div>
+<nav class="hxf-proof" aria-label="See the evidence">
+<span>See the evidence:</span><a href="#projects">Completed projects</a><a href="#services-pricing">Services</a><a href="#hillaxx-client-reviews">Client reviews</a>
+</nav>
+</div>
+</div>
 </section>
 <section class="market-section" id="markets">
 <div class="wrap">
@@ -810,7 +838,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){const nav=d
 
 <script id="hillaxx-dynamic-portfolio">
 (()=>{'use strict';const reused=document.querySelector('img[data-hx-reuse-image="hx-joselle-catalogue-cover"]');const source=document.getElementById('hx-joselle-catalogue-cover');if(reused&&source)reused.src=source.getAttribute('src');const root=document.getElementById('hxProjectGrid');if(!root)return;const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safeUrl=v=>{try{const u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(_){return ''}};let sb=null;const loadScript=src=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(el)});
-function render(projects){const old=[...root.querySelectorAll('[data-dynamic-portfolio]')];old.forEach(x=>x.remove());projects.forEach(p=>{const privacyRestrictedProject=/IWDA\s*Connect|ILATU.*Welfare.*Development.*Association/i.test(String(p.title||''));const images=privacyRestrictedProject?[]:(Array.isArray(p.gallery_images)?p.gallery_images:[]);const slides=images.map(x=>typeof x==='string'?{url:x,alt:p.image_alt||p.title}:x).filter(x=>x&&safeUrl(x.url));if(!privacyRestrictedProject&&!slides.length&&p.image_url)slides.push({url:p.image_url,alt:p.image_alt||p.title});const card=document.createElement('article');card.className='project-card hx-dynamic-project';card.dataset.dynamicPortfolio='true';card.dataset.portfolioCategory=p.category;const shots=slides.map((im,i)=>`<figure class="hx-dynamic-slide"><img src="${esc(safeUrl(im.url))}" alt="${esc(im.alt||p.title+' screenshot '+(i+1))}" loading="lazy" decoding="async"><figcaption>${esc(im.caption||('Slide '+(i+1)+' of '+slides.length))}</figcaption></figure>`).join('');const tech=Array.isArray(p.technologies)?p.technologies:[];const link=safeUrl(p.project_url||'');card.innerHTML=`<div class="project-content"><div class="project-meta"><span class="project-tag">${esc(({website:'Website',application:'Application &amp; business system',ecommerce:'Online store',demonstration:'Interactive demonstration'})[p.category]||'Project')}</span>${p.featured?'<span class="project-tag">Featured</span>':''}</div><h3>${esc(p.title)}</h3><p>${esc(p.description||'Explore this project by HILLAXX DIGITAL SOLUTIONS.')}</p>${tech.length?`<p class="hx-dynamic-tech">${tech.map(t=>`<span>${esc(t)}</span>`).join('')}</p>`:''}</div>${slides.length?`<div class="hx-dynamic-gallery" aria-label="${esc(p.title)} screenshots">${shots}</div>`:''}${link?`<div class="project-live-panel"><a class="project-live-domain" href="${esc(link)}" target="_blank" rel="noopener noreferrer">View project ↗</a></div>`:''}`;root.append(card)})}
+function render(projects){const old=[...root.querySelectorAll('[data-dynamic-portfolio]')];old.forEach(x=>x.remove());projects.forEach(p=>{const images=Array.isArray(p.gallery_images)?p.gallery_images:[];const slides=images.map(x=>typeof x==='string'?{url:x,alt:p.image_alt||p.title}:x).filter(x=>x&&safeUrl(x.url));if(!slides.length&&p.image_url)slides.push({url:p.image_url,alt:p.image_alt||p.title});const card=document.createElement('article');card.className='project-card hx-dynamic-project';card.dataset.dynamicPortfolio='true';card.dataset.portfolioCategory=p.category;const shots=slides.map((im,i)=>`<figure class="hx-dynamic-slide"><img src="${esc(safeUrl(im.url))}" alt="${esc(im.alt||p.title+' screenshot '+(i+1))}" loading="lazy" decoding="async"><figcaption>${esc(im.caption||('Slide '+(i+1)+' of '+slides.length))}</figcaption></figure>`).join('');const tech=Array.isArray(p.technologies)?p.technologies:[];const link=safeUrl(p.project_url||'');card.innerHTML=`<div class="project-content"><div class="project-meta"><span class="project-tag">${esc(({website:'Website',application:'Application &amp; business system',ecommerce:'Online store',demonstration:'Interactive demonstration'})[p.category]||'Project')}</span>${p.featured?'<span class="project-tag">Featured</span>':''}</div><h3>${esc(p.title)}</h3><p>${esc(p.description||'Explore this project by HILLAXX DIGITAL SOLUTIONS.')}</p>${tech.length?`<p class="hx-dynamic-tech">${tech.map(t=>`<span>${esc(t)}</span>`).join('')}</p>`:''}</div>${slides.length?`<div class="hx-dynamic-gallery" aria-label="${esc(p.title)} screenshots">${shots}</div>`:''}${link?`<div class="project-live-panel"><a class="project-live-domain" href="${esc(link)}" target="_blank" rel="noopener noreferrer">View project ↗</a></div>`:''}`;root.append(card)})}
 async function load(){try{const {data,error}=await sb.from('portfolio_showcase_projects').select('id,title,category,description,image_url,project_url,gallery_images,technologies,sort_order,featured,image_alt').eq('published',true).eq('archived',false).order('sort_order',{ascending:true}).order('created_at',{ascending:false});if(error){const st=document.getElementById('hxPortfolioStatus');if(st)st.textContent='Showing the existing featured portfolio. Additional projects are temporarily unavailable.';return}render(data||[]);const buttons=[...document.querySelectorAll('#hxPortfolioFilters [data-portfolio-filter]')];const cards=[...root.querySelectorAll('[data-portfolio-category]')];const counts={all:cards.length};cards.forEach(c=>counts[c.dataset.portfolioCategory]=(counts[c.dataset.portfolioCategory]||0)+1);buttons.forEach(b=>{const k=b.dataset.portfolioFilter,el=b.querySelector('[data-filter-count]');if(el)el.textContent=String(counts[k]||0);b.disabled=!(counts[k]||0)});const apply=k=>{const active=buttons.find(b=>b.dataset.portfolioFilter===k)||buttons[0];buttons.forEach(b=>{const on=b===active;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on))});let shown=0;cards.forEach(c=>{c.hidden=!(k==='all'||c.dataset.portfolioCategory===k);if(!c.hidden)shown++});const st=document.getElementById('hxPortfolioStatus');if(st)st.textContent=`Showing ${shown} ${shown===1?'project':'projects'} in ${k==='all'?'all project categories':k}.`;};buttons.forEach(b=>{if(!b.dataset.dynamicBound){b.dataset.dynamicBound='1';b.addEventListener('click',()=>apply(b.dataset.portfolioFilter))}});apply('all');document.dispatchEvent(new CustomEvent('hillaxx:portfolio-updated'))}catch(_){/* Keep the complete embedded portfolio available if the network is unavailable. */}}
 (async()=>{try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0');await loadScript('portal-config.js');const cfg=window.HILLAXX_PORTAL_CONFIG||{};if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);await load()}catch(_){/* Embedded project content remains available offline or if the service is unavailable. */}})();})();
 </script>
