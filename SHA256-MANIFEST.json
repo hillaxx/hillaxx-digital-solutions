@@ -1,0 +1,34 @@
+{
+  "README-PHASE-3.md": {
+    "bytes": 4210,
+    "sha256": "d4690f4ca4da934357d63b18077629cd802f1d6ef82c410b4e0fbe395acf07e9"
+  },
+  "_routes.json": {
+    "bytes": 48,
+    "sha256": "360e860744356015a17e9e78ab59916576d7d31cea7a05e72d66a850bf17b56a"
+  },
+  "_routes.json.phase2-original": {
+    "bytes": 48,
+    "sha256": "360e860744356015a17e9e78ab59916576d7d31cea7a05e72d66a850bf17b56a"
+  },
+  "_worker.js": {
+    "bytes": 98611,
+    "sha256": "5c732441276c5ec5aa7c37636db1bffd649919e6c364a1f444996696b310fefa"
+  },
+  "_worker.js.phase2-original": {
+    "bytes": 93162,
+    "sha256": "d1d36ef8a91a6018b66286332b086eaf4c4223c31b48269b719e88a1c437a7e6"
+  },
+  "hillaxx-ai.js": {
+    "bytes": 29239,
+    "sha256": "0cdb543b0ed70a59b23fe768e18a78431d78824532a8b482bc47194918b1cba9"
+  },
+  "hillaxx-ai.js.phase2-original": {
+    "bytes": 29239,
+    "sha256": "0cdb543b0ed70a59b23fe768e18a78431d78824532a8b482bc47194918b1cba9"
+  },
+  "verify-phase3.sh": {
+    "bytes": 325,
+    "sha256": "c97bb4832f38f6225ac06bc06e9e62bd4c76a91914953e7b0d26a09a546a4c23"
+  }
+}
