@@ -58,3 +58,6 @@ step();
 /* sticky mobile bar */
 var bar=el('<nav id="hxBar" aria-label="Quick actions"><a class="w" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I would like to discuss a project.')+'">WhatsApp</a><a class="p" href="/#contact">Start project</a><a href="/#services-pricing">Services</a></nav>');document.body.appendChild(bar);
 })();
+
+/* HILLAXX AI assistant loader (added). Remove this block to disable the chat widget. */
+(function(){try{if(window.__hxAiLoaded)return;var s=document.createElement('script');s.src='/hillaxx-ai.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
