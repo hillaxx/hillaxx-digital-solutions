@@ -1,0 +1,22 @@
+# Safety net for HILLAXX AI summaries: every 30 minutes, ask the site to email you summaries of
+# conversations that went quiet. Needs two GitHub repository secrets (Settings > Secrets and variables > Actions):
+#   HILLAXX_SITE_URL      e.g. https://hillaxx-digital-solution.pages.dev   (no trailing slash)
+#   HILLAXX_DIGEST_TOKEN  the same value as DIGEST_TOKEN in Cloudflare Pages
+name: HILLAXX AI summary digest
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger digest
+        env:
+          SITE: ${{ secrets.HILLAXX_SITE_URL }}
+          TOKEN: ${{ secrets.HILLAXX_DIGEST_TOKEN }}
+        run: |
+          if [ -z "$SITE" ] || [ -z "$TOKEN" ]; then echo "Secrets not set; skipping."; exit 0; fi
+          curl -fsS --max-time 120 -X POST -H "Authorization: Bearer $TOKEN" "$SITE/api/digest"
