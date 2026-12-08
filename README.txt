@@ -1,69 +1,61 @@
-HILLAXX DIGITAL SOLUTIONS — AUTOMATIC CLIENT APPROVAL PACKAGE
+HILLAXX DIGITAL SOLUTIONS — COMPLETE PROJECT MANAGEMENT TOOLKIT
 
-WHAT THIS PACKAGE CHANGES
-1. New client profiles are created with status = approved.
-2. The client portal no longer blocks access because email_verified is false.
-3. The registration form displays a clear success message and signs the client into the Client Hub when Supabase returns a session.
-4. The admin dashboard displays a live new-registration alert and retains the existing client/project administration features.
-5. The admin can manually approve older pending accounts even when their email_verified field is false.
-6. An authenticated Supabase Edge Function sends an email to the HILLAXX administrator through Resend.
+CONTENTS
+- Hillaxx_Premium_International_Company_Profile.pdf
+- Hillaxx_Updated_Project_Planning_Checklist.pdf
+- Hillaxx_Client_Intake.html
+- Hillaxx_Internal_Project_Tracker.xlsx
+- requirements_schema.json
+- import_responses.py
+- README.txt
+- README_DEPLOYMENT.txt
 
-WHAT IT DOES NOT CHANGE
-- No service-role key is used in browser code or in the Edge Function.
-- No existing RLS policy is dropped or weakened.
-- No project, milestone, update, portfolio or client record is deleted.
-- Existing authentication users and passwords are not recreated.
-- The existing portal_auth_user_created trigger is retained.
-- Email verification remains accurately recorded in portal_profiles.email_verified; it is simply not required for Option A access.
+ALIGNED 15 SECTIONS / 45 REQUIREMENT IDS
+1. Client Information (CLI-001 to CLI-003)
+2. Project Overview and Business Goals (PRJ-001 to PRJ-003)
+3. Target Audience and Users (AUD-001 to AUD-003)
+4. Design, Branding and User Experience (DSN-001 to DSN-003)
+5. Website Pages and Content (WEB-001 to WEB-003)
+6. Features and Functionality (FUN-001 to FUN-003)
+7. E-commerce Requirements (ECM-001 to ECM-003)
+8. Booking and Appointment Systems (BKG-001 to BKG-003)
+9. Custom Business Systems (SYS-001 to SYS-003)
+10. Integrations and Third-Party Services (INT-001 to INT-003)
+11. Security, Privacy and User Permissions (SEC-001 to SEC-003)
+12. Budget, Timeline and Delivery (DEL-001 to DEL-003)
+13. Content, Files and Client Responsibilities (CNT-001 to CNT-003)
+14. Testing, Approval and Handover (TST-001 to TST-003)
+15. Maintenance and Ongoing Support (MNT-001 to MNT-003)
 
-FILES
-- client-portal.html — immediate client access and success message.
-- portal-admin.html — live registration alert and manual approval of legacy pending users.
-- automatic_client_approval.sql — updates pending client profiles and changes the signup trigger function to create approved profiles.
-- supabase/functions/hillaxx-registration-notify/index.ts — secure admin email notification function.
+CLIENT WORKFLOW
+1. Open Hillaxx_Client_Intake.html in a modern Android or desktop browser.
+2. Complete required fields and relevant optional questions; confirm the acknowledgement.
+3. Export completed responses as JSON. This standalone form does not submit online.
+4. Send the JSON to Hillaxx through an agreed channel.
+5. Run: python import_responses.py Hillaxx_Project_Intake_Responses.json Hillaxx_Internal_Project_Tracker.xlsx
+   Optional: add --output Client_Project_Tracker.xlsx
+6. Import matches exact IDs and fills Client response; project name/reference are copied to the dashboard if provided.
+7. Review every answer and fill priority, approval, assignee, status, due date and notes. Maintain milestones, changes/risks, testing and handover.
 
-DEPLOYMENT — FOLLOW IN THIS ORDER
+IMPORT
+Python 3 and openpyxl required. Install: python -m pip install openpyxl
+The utility creates a separate workbook and does not connect to the Hillaxx website, Client Hub or Supabase.
 
-1. BACK UP FIRST
-Download/copy the current client-portal.html, portal-admin.html and current database schema/migration history. Keep the backup outside the deployment folder.
+WORKBOOK
+A. Project Dashboard — project details, requirement totals, completed, pending, overdue, progress and approval.
+B. Client Requirements — 45 IDs, client response and internal tracking fields.
+C. Milestones and Approvals — stages, deliverables, dates, status, approvals and issues.
+D. Changes and Risks — change ID, original approved requirement, request, reason, cost/timeline impact, decision and implementation.
+E. Testing and Handover — functional, mobile, browser, security, content, acceptance and handover checks.
+F. Instructions — workbook usage guide.
 
-2. APPLY THE SQL MIGRATION
-Open Supabase SQL Editor for the existing HILLAXX project (project ref vzaltymgmkqhrtiyicjz). Review automatic_client_approval.sql and run it once.
-The migration changes only client profiles whose current status is pending, setting them to approved. It does not change suspended or already-approved accounts. It then replaces the existing portal_handle_new_user() function while preserving the existing trigger.
+PRESERVATION AND SECURITY
+This additive toolkit does not modify or replace the website, Client Hub, authentication, Supabase records/database/RLS or deployment configuration. Uploaded index.html was inspected for context only and is not modified or included. Never store passwords, secret keys, service-role keys, recovery codes or payment-card data in these files. Use secure approved credential-sharing methods.
 
-3. DISABLE EMAIL CONFIRMATION FOR OPTION A
-In Supabase Dashboard → Authentication → Sign In / Providers → Email (wording may vary), turn OFF the Confirm email / Email confirmations requirement and save.
-This is necessary because Supabase must return an authenticated session immediately after signup. Do not change the Site URL unnecessarily. Confirm the existing Redirect URL allowlist includes the exact client portal callback URL, for example https://hillaxx-digital-solution.pages.dev/client-portal.html (and any actual custom-domain equivalent). Preserve all existing allowlist entries; do not delete them.
+PROFILE ACCURACY
+ILATU public website and IWDA Connect are described as live links; Joselle Online Store is explicitly labelled a concept. No unverified company registration, certification, testimonials, awards or performance claims are added.
 
-4. DEPLOY THE EDGE FUNCTION
-Using the Supabase CLI linked to the existing HILLAXX project, deploy the function folder:
-  supabase functions deploy hillaxx-registration-notify
-
-The deployed function must require a valid user JWT (JWT verification enabled; this is the default). Do not disable JWT verification.
-
-5. CONFIGURE FUNCTION SECRETS
-In Supabase Dashboard → Edge Functions → Secrets, add:
-  RESEND_API_KEY = your Resend API key
-  HILLAXX_ADMIN_EMAIL = hillaryk171@gmail.com
-  HILLAXX_FROM_EMAIL = a sender address verified in your Resend account, e.g. HILLAXX <notifications@your-verified-domain>
-
-Use your own verified sending domain. Resend's test sender may only deliver to permitted test recipients. Never put the Resend key in HTML, GitHub, portal-config.js, or chat. Never use a Supabase service-role key for this feature.
-
-6. DEPLOY THE TWO HTML FILES
-Replace only client-portal.html and portal-admin.html in the root of the existing GitHub repository. The client portal now includes a complete password-reset screen: clients request a reset link, open it, enter and confirm a new password, and then sign in with the new password. Existing account IDs, projects and assignments are retained. Keep index.html, portal-config.js, portal.css, reviews, portfolio files, SQL history and all other assets unchanged. Allow Cloudflare Pages to finish deploying.
-
-7. TEST WITH A BRAND-NEW EMAIL ADDRESS
-- Keep the admin dashboard open in another browser/device, signed in as the existing administrator.
-- Register using a genuinely new email address.
-- The client should see the successful-registration message and enter the Client Hub immediately.
-- The admin dashboard should show a live new-registration alert.
-- The admin should receive an email from the verified sender address.
-- Assign a project to the new client and confirm it appears in the client workspace.
-- Confirm an existing suspended client remains suspended.
-
-IMPORTANT NOTES
-- The dashboard alert is real-time while the admin page is open and connected. If the admin is offline, the new registration will still appear in the client registrations list when the admin next opens the dashboard; the email is the offline notification channel.
-- The email is sent immediately after signup by the authenticated browser invoking the Edge Function. If the client closes the page before the function call completes, the dashboard registration remains recorded, but the email call may not complete. Check Edge Function logs and Resend logs during testing.
-- Existing unverified Auth users may still be subject to Supabase's prior confirmation state. If an older account cannot sign in after changing the setting, inspect that user's Auth record in the Supabase dashboard. Do not manually edit auth.users using SQL.
-- Option A deliberately permits unverified email addresses. A person may register using an address they do not own. Consider this trade-off before using the portal for sensitive client documents.
-- The files are prepared but not deployed. Live delivery must be tested after the steps above.
+CONTACT
+Website: https://hillaxx-digital-solution.pages.dev/
+WhatsApp: +254 746 064 990
+Email: hillaryk171@gmail.com

@@ -1,0 +1,456 @@
+{
+  "schema": "hillaxx-project-intake",
+  "schema_version": "1.0",
+  "sections": [
+    {
+      "name": "Client Information",
+      "prefix": "CLI",
+      "requirements": [
+        {
+          "id": "CLI-001",
+          "section": "Client Information",
+          "description": "Client contact details",
+          "help": "Business / organisation name, primary contact, role, email, phone and WhatsApp.",
+          "required": true,
+          "kind": "textarea"
+        },
+        {
+          "id": "CLI-002",
+          "section": "Client Information",
+          "description": "Business location and online presence",
+          "help": "Country, city, time zone and existing website or social links.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "CLI-003",
+          "section": "Client Information",
+          "description": "Project contact and communication",
+          "help": "Preferred contact channel, working language and day-to-day contact.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Project Overview and Business Goals",
+      "prefix": "PRJ",
+      "requirements": [
+        {
+          "id": "PRJ-001",
+          "section": "Project Overview and Business Goals",
+          "description": "Project type and working title",
+          "help": "Project name/type and whether this is a website, store, booking system, custom system, Android app, redesign or advice.",
+          "required": true,
+          "kind": "textarea"
+        },
+        {
+          "id": "PRJ-002",
+          "section": "Project Overview and Business Goals",
+          "description": "Project objectives and business problem",
+          "help": "Business objectives, problem to solve and processes to improve.",
+          "required": true,
+          "kind": "textarea"
+        },
+        {
+          "id": "PRJ-003",
+          "section": "Project Overview and Business Goals",
+          "description": "Success measures and launch priorities",
+          "help": "Success measures, essential launch requirements and later-phase items.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Target Audience and Users",
+      "prefix": "AUD",
+      "requirements": [
+        {
+          "id": "AUD-001",
+          "section": "Target Audience and Users",
+          "description": "Target users and customer locations",
+          "help": "User groups, customer locations and expected audience.",
+          "required": true,
+          "kind": "textarea"
+        },
+        {
+          "id": "AUD-002",
+          "section": "Target Audience and Users",
+          "description": "Languages, devices and accessibility",
+          "help": "Languages, device use and accessibility/readability needs.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "AUD-003",
+          "section": "Target Audience and Users",
+          "description": "User volumes and account groups",
+          "help": "Approximate user numbers and groups needing accounts.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Design, Branding and User Experience",
+      "prefix": "DSN",
+      "requirements": [
+        {
+          "id": "DSN-001",
+          "section": "Design, Branding and User Experience",
+          "description": "Brand assets and design direction",
+          "help": "Logo, brand colours, guidelines, design references and preferred style.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "DSN-002",
+          "section": "Design, Branding and User Experience",
+          "description": "User experience and navigation",
+          "help": "Customer journeys, navigation, calls to action, search and usability.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "DSN-003",
+          "section": "Design, Branding and User Experience",
+          "description": "Design exclusions and inspiration",
+          "help": "Design examples to follow/avoid and competitor context.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Website Pages and Content",
+      "prefix": "WEB",
+      "requirements": [
+        {
+          "id": "WEB-001",
+          "section": "Website Pages and Content",
+          "description": "Required website pages",
+          "help": "Required pages: Home, About, Services, Products, Contact, FAQs, Blog, policies or others.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "WEB-002",
+          "section": "Website Pages and Content",
+          "description": "Website content and search visibility",
+          "help": "Page copy, images, contact details, SEO metadata, social sharing and analytics.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "WEB-003",
+          "section": "Website Pages and Content",
+          "description": "Forms, enquiries and languages",
+          "help": "Contact forms, click-to-call, WhatsApp/email, multiple locations or currencies.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Features and Functionality",
+      "prefix": "FUN",
+      "requirements": [
+        {
+          "id": "FUN-001",
+          "section": "Features and Functionality",
+          "description": "Required features",
+          "help": "Select needed features: contact forms, accounts, dashboards, search, reports, notifications, inventory, exports or other.",
+          "required": false,
+          "kind": "checkbox"
+        },
+        {
+          "id": "FUN-002",
+          "section": "Features and Functionality",
+          "description": "Workflow and feature details",
+          "help": "Explain how key features should work from start to finish.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "FUN-003",
+          "section": "Features and Functionality",
+          "description": "Custom feature requests",
+          "help": "Describe unlisted features and indicate launch priority.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "E-commerce Requirements",
+      "prefix": "ECM",
+      "requirements": [
+        {
+          "id": "ECM-001",
+          "section": "E-commerce Requirements",
+          "description": "Product catalogue and stock",
+          "help": "Product count, categories, variants, SKUs, prices, stock and discounts.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "ECM-002",
+          "section": "E-commerce Requirements",
+          "description": "Checkout and payment methods",
+          "help": "Checkout/order method, payment options and merchant account ownership.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "ECM-003",
+          "section": "E-commerce Requirements",
+          "description": "Delivery, returns and order management",
+          "help": "Delivery zones, collection, shipping, refunds, receipts, notifications and staff roles.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Booking and Appointment Systems",
+      "prefix": "BKG",
+      "requirements": [
+        {
+          "id": "BKG-001",
+          "section": "Booking and Appointment Systems",
+          "description": "Bookable services and availability",
+          "help": "Services/resources/staff/locations, slot lengths and availability rules.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "BKG-002",
+          "section": "Booking and Appointment Systems",
+          "description": "Booking payments and reminders",
+          "help": "Deposits, payment requirements, reminders and confirmations.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "BKG-003",
+          "section": "Booking and Appointment Systems",
+          "description": "Changes, cancellations and approvals",
+          "help": "Rescheduling, cancellations, no-shows and booking approvals.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Custom Business Systems",
+      "prefix": "SYS",
+      "requirements": [
+        {
+          "id": "SYS-001",
+          "section": "Custom Business Systems",
+          "description": "Records and business workflows",
+          "help": "Records to manage and operational workflows.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "SYS-002",
+          "section": "Custom Business Systems",
+          "description": "Dashboards, reports and data migration",
+          "help": "Dashboards, reports, exports, approvals, audit history and data migration.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "SYS-003",
+          "section": "Custom Business Systems",
+          "description": "Roles and operational permissions",
+          "help": "Roles and permissions: view, create, edit, approve and delete.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Integrations and Third-Party Services",
+      "prefix": "INT",
+      "requirements": [
+        {
+          "id": "INT-001",
+          "section": "Integrations and Third-Party Services",
+          "description": "Required integrations",
+          "help": "Payments, CRM, accounting, email, SMS, maps, social channels and APIs.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "INT-002",
+          "section": "Integrations and Third-Party Services",
+          "description": "Existing technical environment",
+          "help": "Domain, registrar, hosting, DNS, email, platform, source code and current systems.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "INT-003",
+          "section": "Integrations and Third-Party Services",
+          "description": "Third-party ownership and constraints",
+          "help": "Third-party account owners, subscriptions, billing, offline/PWA and technical constraints.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Security, Privacy and User Permissions",
+      "prefix": "SEC",
+      "requirements": [
+        {
+          "id": "SEC-001",
+          "section": "Security, Privacy and User Permissions",
+          "description": "Information collected and privacy needs",
+          "help": "Data categories, purpose, retention, consent and regulatory requirements.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "SEC-002",
+          "section": "Security, Privacy and User Permissions",
+          "description": "Access control and security controls",
+          "help": "Permissions, admin ownership, backups, restore checks, logs and audit history.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "SEC-003",
+          "section": "Security, Privacy and User Permissions",
+          "description": "Secure access and credential handling",
+          "help": "Secure access needs. Do not enter passwords, secret keys or payment-card details.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Budget, Timeline and Delivery",
+      "prefix": "DEL",
+      "requirements": [
+        {
+          "id": "DEL-001",
+          "section": "Budget, Timeline and Delivery",
+          "description": "Budget and currency",
+          "help": "Indicative budget range and currency (KSh, USD, AED or other).",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "DEL-002",
+          "section": "Budget, Timeline and Delivery",
+          "description": "Target dates and milestones",
+          "help": "Start date, target launch/deadline, urgency and preferred project phases.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "DEL-003",
+          "section": "Budget, Timeline and Delivery",
+          "description": "Decision makers and delivery arrangements",
+          "help": "Approvers, feedback turnaround, procurement/invoicing and payment arrangement.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Content, Files and Client Responsibilities",
+      "prefix": "CNT",
+      "requirements": [
+        {
+          "id": "CNT-001",
+          "section": "Content, Files and Client Responsibilities",
+          "description": "Client-supplied content and files",
+          "help": "Logo, text, images, videos, product data, policies, documents and reference files.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "CNT-002",
+          "section": "Content, Files and Client Responsibilities",
+          "description": "Content readiness and ownership",
+          "help": "Content readiness, asset ownership/licensing and approval responsibility.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "CNT-003",
+          "section": "Content, Files and Client Responsibilities",
+          "description": "Client responsibilities and dependencies",
+          "help": "Who supplies content, access, decisions, feedback and approvals, and by when?",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Testing, Approval and Handover",
+      "prefix": "TST",
+      "requirements": [
+        {
+          "id": "TST-001",
+          "section": "Testing, Approval and Handover",
+          "description": "Testing and acceptance criteria",
+          "help": "User journeys, functional tests, mobile, browsers, security and content acceptance.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "TST-002",
+          "section": "Testing, Approval and Handover",
+          "description": "Review and client approval",
+          "help": "Who reviews and approves design, content, functionality and final acceptance?",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "TST-003",
+          "section": "Testing, Approval and Handover",
+          "description": "Handover and training",
+          "help": "Source files, access, secure credential transfer, licences, documentation and training.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    },
+    {
+      "name": "Maintenance and Ongoing Support",
+      "prefix": "MNT",
+      "requirements": [
+        {
+          "id": "MNT-001",
+          "section": "Maintenance and Ongoing Support",
+          "description": "Maintenance and support scope",
+          "help": "Updates, monitoring, backup verification, troubleshooting and improvements.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "MNT-002",
+          "section": "Maintenance and Ongoing Support",
+          "description": "Support hours and response expectations",
+          "help": "Support hours, contact route and response expectations.",
+          "required": false,
+          "kind": "textarea"
+        },
+        {
+          "id": "MNT-003",
+          "section": "Maintenance and Ongoing Support",
+          "description": "Ongoing ownership and recurring costs",
+          "help": "Platform owner and responsibility for domain, hosting, licences and recurring costs.",
+          "required": false,
+          "kind": "textarea"
+        }
+      ]
+    }
+  ]
+}
