@@ -9,14 +9,14 @@
   var WA_NUMBER = '254746064990', WA_DISPLAY = '+254 746 064 990', MAIL = 'hillaryk171@gmail.com';
   var IDLE_MS = 10 * 60 * 1000;
   var QUESTIONS = [
-    'What services do you offer?', 'How much is a business website?', 'Do you build online stores?', 'How does payment work?',
-    'How long does a project take?', 'How do I get a quotation?',
-    'Can you build a booking system?', 'What does maintenance cover?', 'Can I see your past work?',
-    'Do you work with clients outside Kenya?', 'What is the Client Portal?', 'Do you build Android apps?'
+    'I want more customers', 'I want to sell online', 'I need help managing my business',
+    'How much does a website cost?', 'Can you recommend a solution for my business?', 'I want a quotation',
+    'Can I see your past work?', 'Do you build Android apps?', 'How does M-Pesa integration work?',
+    'How long does a project take?', 'Do you work outside Kenya?', 'What does maintenance cover?'
   ];
   var VISIBLE_Q = 6;
   var SERVICES = ['Website design & development', 'E-commerce / online store', 'Booking & appointment system', 'Custom business system', 'Android app', 'Maintenance & support', 'Not sure yet: please advise'];
-  var WELCOME = 'Hi! 👋 Welcome to HILLAXX. What would you most like to improve in your business: getting more customers, selling online or managing daily work?';
+  var WELCOME = 'Hi! 👋 Welcome to HILLAXX. Tell me a little about your business and what you would like to improve. I’ll help you find a practical digital solution.';
 
   var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
@@ -139,6 +139,18 @@
     card.querySelector('a').addEventListener('click', function () { track('ai_service_page_opened', { service: item[0] }); });
     log.appendChild(card); scroll();
   }
+  function nextStepChips(userText, reply) {
+    var t = (String(userText || '') + ' ' + String(reply || '')).toLowerCase();
+    var choices = [];
+    if (/price|cost|package|ksh|\$/.test(t)) choices = ['Compare packages', 'What is included?', 'Request a quotation'];
+    else if (/website|online store|e-commerce|booking|android|business system/.test(t)) choices = ['Show me examples', 'How does the process work?', 'Get a quotation'];
+    else if (/budget|afford|expensive|cheap/.test(t)) choices = ['Show an affordable option', 'What can I start with?'];
+    else if (/mpesa|payment|pay/.test(t)) choices = ['Explain the payment process', 'I want to get started'];
+    if (!choices.length || log.querySelector('.chips')) return;
+    var c = h('div', 'chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Suggested next steps');
+    choices.forEach(function (q) { var b = h('button', '', esc(q)); b.type = 'button'; b.onclick = function () { c.remove(); send(q); }; c.appendChild(b); });
+    log.appendChild(c); scroll();
+  }
   function actionButton(label, fn) { var b = h('button', 'act', esc(label)); b.type = 'button'; b.onclick = function () { b.remove(); fn(); }; log.appendChild(b); scroll(); }
   function connectionProblem() {
     var b = h('div', 'b e'); b.innerHTML = 'I\'m having trouble connecting right now. You can still send your details with the enquiry form, or message the team directly:<br><a href="' + waLink() + '" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:' + MAIL + '">Email</a>';
@@ -176,6 +188,7 @@
       if (res.ok && res.data && res.data.reply) {
         bubble('assistant', res.data.reply, true);
         addServiceCard(text, res.data.reply);
+        if (!res.data.enquiry_draft && !res.data.open_form) nextStepChips(text, res.data.reply);
         if (res.data.enquiry_draft) enquiryCard(res.data.enquiry_draft);
         else if (res.data.open_form) actionButton('Open enquiry form', openForm);
       } else if (res.status === 429) {
