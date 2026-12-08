@@ -9,14 +9,14 @@
   var WA_NUMBER = '254746064990', WA_DISPLAY = '+254 746 064 990', MAIL = 'hillaryk171@gmail.com';
   var IDLE_MS = 10 * 60 * 1000;
   var QUESTIONS = [
-    'I want more customers', 'I want to sell online', 'I need help managing my business',
-    'How much does a website cost?', 'Can you recommend a solution for my business?', 'I want a quotation',
-    'Can I see your past work?', 'Do you build Android apps?', 'How does M-Pesa integration work?',
-    'How long does a project take?', 'Do you work outside Kenya?', 'What does maintenance cover?'
+    'Explain something to me', 'Help me write or improve something', 'Help me plan an idea',
+    'I have a business challenge', 'I need help with technology', 'How much does a website cost?',
+    'Compare two options for me', 'Help me learn a new skill', 'I want to sell online',
+    'Can you recommend a solution for my business?', 'I want a project quotation', 'How does M-Pesa integration work?'
   ];
   var VISIBLE_Q = 6;
   var SERVICES = ['Website design & development', 'E-commerce / online store', 'Booking & appointment system', 'Custom business system', 'Android app', 'Maintenance & support', 'Not sure yet: please advise'];
-  var WELCOME = 'Hi! 👋 Welcome to HILLAXX. Tell me a little about your business and what you would like to improve. I’ll help you find a practical digital solution.';
+  var WELCOME = 'Hi! I’m HILLAXX AI. You can ask me questions, explore ideas, learn something, get help with a task or discuss a business or technology challenge. What would you like to work on?';
 
   var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
@@ -102,7 +102,7 @@
     '<button class="ib" type="button" data-a="clear" aria-label="Clear conversation" title="New conversation">&#8635;</button>' +
     '<button class="ib" type="button" data-a="close" aria-label="Close chat" title="Close">&#10005;</button></div>' +
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
-    '<div class="f"><div class="fr"><textarea rows="1" maxlength="1000" placeholder="Type your question…" aria-label="Your message"></textarea>' +
+    '<div class="f"><div class="fr"><textarea rows="1" maxlength="2000" placeholder="Ask me anything…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
     '<div class="note"><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
