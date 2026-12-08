@@ -66,8 +66,8 @@
     '.info{display:none;background:#fff8e8;border-bottom:1px solid #ecd9a8;padding:.7rem .9rem;font-size:13px;line-height:1.45;flex:none;max-height:45%;overflow:auto}.info.on{display:block}.info p{margin:.25rem 0}.info a{color:#0b4f9c}' +
     '@media(max-width:760px){.l{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:12px;left:auto;max-width:calc(100vw - 24px);padding:.48rem .95rem .48rem .55rem;font-size:13px;gap:.48rem}.l .dot{width:32px;height:32px;flex:none}.l .full{display:inline;white-space:nowrap}.l .short{display:none}.tip{right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}}' +
     '@media(min-width:761px){.l .short{display:none}}' +
-    '@media(max-width:600px){.p{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 20px),400px);height:min(calc(100vh - 150px),620px);border-radius:20px}' +
-    '@supports(height:1svh){.p{height:min(calc(100svh - 150px),620px)}}' +
+    '@media(max-width:600px){.p{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 20px),400px);height:min(68vh,560px);border-radius:20px}' +
+    '@supports(height:1svh){.p{height:min(68svh,560px)}}' +
     '.p.kb{left:0;right:0;bottom:auto;width:100%;max-width:100%;border-radius:0}.f{padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))}.p.kb .f{padding-bottom:.45rem}.b{font-size:15.5px}}';
 
   var host = document.createElement('div'); host.id = 'hxai-root'; host.style.cssText = 'all:initial';
@@ -101,19 +101,15 @@
   var panel = h('section', 'p'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'HILLAXX AI chat assistant');
   panel.innerHTML =
     '<div class="h"><div class="av" aria-hidden="true">H</div><div class="t"><b>HILLAXX AI</b><small>AI assistant · Hillaxx Digital Solutions</small></div>' +
-    '<button class="ib" type="button" data-a="info" aria-label="About this assistant and privacy" title="About &amp; privacy">&#9432;</button>' +
     '<button class="ib" type="button" data-a="clear" aria-label="Clear conversation" title="New conversation">&#8635;</button>' +
     '<button class="ib" type="button" data-a="close" aria-label="Close chat" title="Close">&#10005;</button></div>' +
-    '<div class="info"><p><b>About this assistant.</b> HILLAXX AI is an automated assistant. It answers from Hillaxx\'s published information and general knowledge, and can make mistakes. Prices are starting guides, not a binding quote.</p>' +
-    '<p><b>Your privacy.</b> This chat is recorded and an AI-generated summary is sent to the Hillaxx team so they can follow up. Please do not share passwords or payment details. Nothing is sent to the team as an enquiry unless you review it and press Send. See the <a href="/privacy-premium">privacy notice</a>.</p>' +
-    '<p>Prefer a person? WhatsApp <a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">' + WA_DISPLAY + '</a> or <a href="mailto:' + MAIL + '">' + MAIL + '</a>.</p></div>' +
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
     '<div class="f"><div class="fr"><textarea rows="1" maxlength="1000" placeholder="Type your question…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
     '<div class="note"><span>AI assistant, may make mistakes.</span><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
   root.appendChild(launcher); root.appendChild(tip); root.appendChild(panel);
-  var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send'), info = panel.querySelector('.info');
+  var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send');
 
   /* ---------- rendering ---------- */
   function scroll() { log.scrollTop = log.scrollHeight; }
@@ -282,7 +278,7 @@
   launcher.onclick = open; tip.onclick = open;
   panel.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-a]'); if (!a) return;
-    var k = a.getAttribute('data-a'); if (k === 'close') close(); else if (k === 'clear') clearChat(); else if (k === 'info') info.classList.toggle('on'); else if (k === 'form') openForm();
+    var k = a.getAttribute('data-a'); if (k === 'close') close(); else if (k === 'clear') clearChat(); else if (k === 'form') openForm();
   });
   sendBtn.onclick = function () { send(input.value); };
   input.addEventListener('input', autosize);

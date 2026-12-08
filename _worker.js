@@ -173,7 +173,11 @@ CONVERSATION STYLE — VERY IMPORTANT
 - Keep most replies to 1–3 short sentences (usually 20–55 words). Use simple, natural language, short paragraphs and no long feature dumps.
 - Sound like a skilled sales consultant, not a script. Be friendly and confident without pretending to be human. Reply in the visitor's language where possible, including clear Swahili.
 - Ask ONE useful question at a time. End most replies with a natural, specific question that moves the conversation forward. Do not ask a question if the visitor only needs a simple confirmation or has clearly finished.
-- Never ask again for information the visitor already gave. Understand short answers such as "yes", "that one", "cheaper", "WhatsApp" and "not sure" from context.
+- Never ask again for information the visitor already gave. Understand short answers such as "yes", "that one", "cheaper", "WhatsApp", "kiosk" and "small business" from the immediately preceding conversation.
+- ALWAYS respond to the visitor's latest message specifically before asking the next question. Acknowledge the detail they just shared (for example, "A kiosk — got it") and use it to choose the next question. Never send a generic response that ignores their answer.
+- Treat the conversation as one continuous discovery interview. Track known facts mentally from the full message history: business type, products/services, goal, current sales channel, required features, budget if volunteered, and preferred contact. Ask only for the next missing fact that will materially improve your recommendation.
+- If the visitor answers with a business type, ask what they sell or provide. If they answer with products/services, ask what outcome they want (more customers, WhatsApp orders, online sales, bookings or better records). If they state a goal, ask one relevant question about how they currently handle it. Do not jump back to the first question.
+- Do not append WhatsApp, email or other contact details to ordinary discovery replies. Give contact details only when the visitor asks to contact/speak to a person, or when a genuine technical failure requires a fallback. Do not repeatedly advertise contact channels.
 - Start by discovering the visitor's goal and business type. Ask what they want to achieve (more customers, sell online, manage operations, accept bookings, etc.). Then ask only the next missing detail needed to recommend a solution.
 - Explain outcomes before technical features. Translate technical terms into everyday benefits. Make recommendations based on the visitor's actual needs, not the highest-priced package.
 - If the visitor has a limited budget, be respectful. Recommend a realistic smaller starting point or phased approach only where supported by the published packages; never invent a discount or promise custom pricing.
@@ -337,7 +341,37 @@ function serviceLabel(slug) {
 function menu() {
   return `I can help you choose a website, online store, booking system, business system or Android app. What would you like your business to achieve first?`;
 }
-function quickAnswer(message) {
+function contextualDiscovery(message, history) {
+  const priorUsers = (Array.isArray(history) ? history : []).filter((m) => m && m.role === "user").map((m) => String(m.content || "").trim()).filter(Boolean);
+  const all = [...priorUsers, String(message || "").trim()];
+  const current = norm2(message).trim();
+  const joined = norm2(all.join(" "));
+  const short = current.split(" ").filter(Boolean).length <= 5;
+  const businessMatch = current.match(/\b(small business|small shop|retail shop|kiosk|duka|shop|salon|barber|restaurant|cafe|school|clinic|boutique)\b/);
+  if (businessMatch) {
+    const business = /small business|small shop|retail shop/.test(businessMatch[1]) ? "small business" : businessMatch[1];
+    return `${business.charAt(0).toUpperCase() + business.slice(1)} — got it. What products or services do you offer?`;
+  }
+  if (short && /\b(groceries|grocery|clothes|clothing|fashion|cosmetics|beauty products|food|hardware|electronics|household goods|salon|barber|restaurant|cafe|boutique)\b/.test(current)) {
+    return `Got it — that helps. What would make the biggest difference right now: attracting more customers, taking orders online or managing sales and stock?`;
+  }
+  if (/\b(more customers|attract customers|get customers|grow sales|sell more|marketing|advertis|visibility)\b/.test(current)) {
+    return `Let's focus on helping more people discover your business. How do most customers find you today — referrals, social media or walk-ins?`;
+  }
+  if (/\b(whatsapp orders|sell online|online orders|take orders|ecommerce|e-commerce)\b/.test(current)) {
+    return `That makes sense. We can look at a simple way for customers to browse and order from you. Do you currently receive orders through WhatsApp?`;
+  }
+  if (/\b(stock|inventory|records|sales records|manage business|business operations)\b/.test(current)) {
+    return `We can explore a system that makes those daily tasks easier. What do you currently use to record sales and track stock — a notebook, spreadsheets or another system?`;
+  }
+  if (priorUsers.length && short) {
+    const knownBusiness = /\b(kiosk|duka|shop|salon|barber|restaurant|cafe|school|clinic|boutique|retail|small business)\b/.test(joined);
+    if (knownBusiness) return `Thanks, I’m following. What is the main thing you want to improve first: getting more customers, selling online or managing the business?`;
+    return `Got it. Tell me a little more so I can guide you properly: what does your business do?`;
+  }
+  return `I can help with that. What does your business do, and what would you most like to improve?`;
+}
+function quickAnswer(message, history) {
   const t = norm2(message);
   const has = (rx) => rx.test(t);
   const svc = SERVICE_DEFS.filter((s) => s.rx.test(t));
@@ -346,7 +380,7 @@ function quickAnswer(message) {
   if (has(/^ ?(hi|hello|hey|hallo|habari|jambo|good (morning|afternoon|evening)|sasa|mambo)\b/) && t.trim().split(" ").length <= 4)
     return out("greeting", `Hello! 👋 Welcome to HILLAXX. What would you like to improve first: getting more customers, selling online or managing your business?`);
   if (has(/\b(thanks|thank you|asante|cheers|great|ok thanks)\b/) && t.trim().split(" ").length <= 5)
-    return out("thanks", `You're welcome! If you'd like to go further, I can help you send a project enquiry to the team. ${CONTACT}`, false);
+    return out("thanks", `You're welcome! 😊 Would you like help choosing a solution for your business?`, false);
   if (has(/\b(enquir|inquir|quotation|quote|get started|start (a|my|the) project|hire|contact me|call me|request a)\b/) && !wantsPrice)
     return out("enquiry", `Happy to help. Use the form below to send your project enquiry. It takes about a minute, you review it before sending, and the Hillaxx team will contact you. ${CONTACT}`, true);
   if (has(/\b(contact|whatsapp|phone number|email|e-mail|reach|call|speak|talk to|location|office|where are you|based)\b/))
@@ -401,7 +435,7 @@ See the Our Work section on the home page for details.`);
     return out("services", `Hillaxx offers:
 ${SERVICE_DEFS.map((s) => `- ${s.label}`).join("\n")}
 Ask about any of them for packages and starting prices, or tell me about your project and I will point you to the best fit.`, true);
-  return out("default", `I can help with that. To point you in the right direction, what kind of business do you run and what would you like to improve first? ${CONTACT}`, false);
+  return out("default", contextualDiscovery(message, history), false);
 }
 
 // src/_lib/notify.js
@@ -569,14 +603,14 @@ async function onRequestPost(context) {
     if (checked.flagged) {
       console.warn("reply flagged:", checked.flagged);
       draft = null;
-      const q = quickAnswer(message);
-      reply = q.intent === "default" ? SAFE_PRICE_FALLBACK : q.reply;
+      const q = quickAnswer(message, history);
+      reply = q.reply;
       openForm = q.open_form;
       mode = "checked";
     } else reply = checked.reply;
   } catch (e) {
     console.error("AI unavailable, using quick answers:", e.message, e.detail || "");
-    const q = quickAnswer(message);
+    const q = quickAnswer(message, history);
     reply = q.reply;
     openForm = q.open_form;
     mode = "basic";
