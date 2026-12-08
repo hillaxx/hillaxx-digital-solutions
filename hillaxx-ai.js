@@ -24,7 +24,7 @@
 
   var sessionId = store.get('hxai_sid') || uuid(); store.set('hxai_sid', sessionId);
   var msgs = []; try { msgs = JSON.parse(store.get('hxai_msgs') || '[]'); } catch (e) { msgs = []; }
-  var busy = false, idleTimer = null, closedSent = false, lastUserText = '';
+  var busy = false, gen = 0, lastId = '', idleTimer = null, closedSent = false, lastUserText = '';
 
   /* ---------- styles (live inside the shadow root) ---------- */
   var FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
@@ -69,6 +69,7 @@
     '@supports(height:1svh){.p{height:min(calc(100svh - 150px),620px)}}' +
     '.p.kb{left:0;right:0;bottom:auto;width:100%;max-width:100%;border-radius:0}.f{padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))}.p.kb .f{padding-bottom:.45rem}.b{font-size:15.5px}}';
 
+  css += '.ov{position:absolute;inset:0;background:rgba(4,16,31,.72);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}.dg{background:#07182f;color:#fff;border:2px solid #d8ad51;border-radius:16px;padding:1rem;width:100%;max-width:320px;display:flex;flex-direction:column;gap:.55rem}.dg h4,.dg p{margin:0}.dg .pr{background:#d8ad51;color:#07182f}';
   var host = document.createElement('div'); host.id = 'hxai-root'; host.style.cssText = 'all:initial';
   var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
   var st = document.createElement('style'); st.textContent = css; root.appendChild(st);
@@ -104,7 +105,7 @@
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
     '<div class="f"><div class="fr"><textarea rows="1" maxlength="2000" placeholder="Ask me anything…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
-    '<div class="note"><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
+    '<div class="note"><span>AI can make mistakes. Chats may be reviewed by Hillaxx.</span><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
   root.appendChild(launcher); root.appendChild(panel);
   var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send');
@@ -151,7 +152,7 @@
     choices.forEach(function (q) { var b = h('button', '', esc(q)); b.type = 'button'; b.onclick = function () { c.remove(); send(q); }; c.appendChild(b); });
     log.appendChild(c); scroll();
   }
-  function actionButton(label, fn) { var b = h('button', 'act', esc(label)); b.type = 'button'; b.onclick = function () { b.remove(); fn(); }; log.appendChild(b); scroll(); }
+  function actionButton(label, fn) { Array.prototype.forEach.call(log.querySelectorAll('.act'), function (x) { if (x.textContent === label) x.remove(); }); var b = h('button', 'act', esc(label)); b.type = 'button'; b.onclick = function () { b.remove(); fn(); }; log.appendChild(b); scroll(); }
   function connectionProblem() {
     var b = h('div', 'b e'); b.innerHTML = 'I\'m having trouble connecting right now. You can still send your details with the enquiry form, or message the team directly:<br><a href="' + waLink() + '" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:' + MAIL + '">Email</a>';
     log.appendChild(b); scroll();
@@ -160,7 +161,7 @@
   }
   function typing(on) {
     var t = log.querySelector('.typing'); if (!on) { if (t) t.remove(); return; }
-    if (t) return; t = h('div', 'typing', '<i></i><i></i><i></i>'); t.setAttribute('aria-label', 'HILLAXX AI is typing'); log.appendChild(t); scroll();
+    if (t) return; t = h('div', 'typing', '<i></i><i></i><i></i><span style="font-size:13px;color:#5d6b7c;margin-left:4px">Thinking…</span>'); t.setAttribute('aria-label', 'HILLAXX AI is thinking'); log.appendChild(t); scroll();
   }
   function setBusy(v) { busy = v; sendBtn.disabled = v; }
   function renderHistory() {
@@ -178,14 +179,21 @@
   }
 
   function send(text, isRetry) {
+    if (!busy && navigator.onLine === false) { input.value = text; autosize(); bubble('error', 'You appear to be offline. Your message is still in the box.', false); return; }
     text = (text || '').trim(); if (!text || busy) return;
     input.value = ''; autosize(); var c = log.querySelector('.chips'); if (c) c.remove();
-    lastUserText = text;
+    lastUserText = text; if (!isRetry) lastId = uuid(); var mine = gen, id = lastId;
+    var recent = msgs.filter(function (m) { return m.r === 'user'; }).slice(-6).map(function (m) { return m.t.slice(0, 500); });
     if (!isRetry) bubble('user', text, true);
     setBusy(true); typing(true); closedSent = false; clearTimeout(idleTimer); track('ai_message_sent');
-    post('/api/chat', { session_id: sessionId, message: text, page: location.pathname }).then(function (res) {
+    post('/api/chat', { session_id: sessionId, message: text, page: location.pathname, message_id: id, recent: recent }, 60000).then(function (res) {
+      if (mine !== gen) return;
       typing(false); setBusy(false);
-      if (res.ok && res.data && res.data.reply) {
+      if (res.ok && res.data && res.data.mode === 'unavailable') {
+        bubble('error', res.data.reply, false);
+        actionButton('Retry', function () { send(text, true); });
+        actionButton('Open enquiry form', openForm);
+      } else if (res.ok && res.data && res.data.reply) {
         bubble('assistant', res.data.reply, true);
         addServiceCard(text, res.data.reply);
         if (!res.data.enquiry_draft && !res.data.open_form) nextStepChips(text, res.data.reply);
@@ -205,7 +213,7 @@
     if (cb && !cb.checked) { msg.className = 'msg err'; msg.textContent = 'Please tick the consent box so the team can contact you.'; cb.focus(); return; }
     go.disabled = true; if (no) no.disabled = true; var label = go.textContent; go.textContent = 'Sending…'; msg.className = 'msg'; msg.textContent = '';
     var hp = card.querySelector('.hp'); 
-    post('/api/enquiry', { session_id: sessionId, consent: true, hp: hp ? hp.value : '', enquiry: d }, 25000).then(function (res) {
+    post('/api/enquiry', { session_id: sessionId, consent: true, consent_version: '2026-12-v1', hp: hp ? hp.value : '', enquiry: d }, 25000).then(function (res) {
       if (res.ok && res.data && res.data.ok) {
         track('ai_enquiry_submitted');
         card.innerHTML = '<h4>Enquiry received</h4><p style="margin:.2rem 0">Thank you, ' + esc(d.name) + '. The Hillaxx team has your enquiry and will contact you. Your reference is <strong>' + esc(res.data.ref) + '</strong>. This is not a confirmed quotation or contract.</p>';
@@ -244,7 +252,7 @@
       '<label class="fld"><span>Email (optional)</span><input type="email" class="e" autocomplete="email" maxlength="120"></label>' +
       '<label class="fld"><span>What do you need? *</span><select class="svc">' + SERVICES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
       '<label class="fld"><span>Tell us about your project *</span><textarea class="d" maxlength="1000" placeholder="What is your business, and what should the website, app or system do?"></textarea></label>' +
-      '<input type="text" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<input type="text" class="hp" name="hx_leave_blank" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<label class="c"><input type="checkbox" class="cb"> <span>I agree that Hillaxx Digital Solutions may use these details to contact me about this enquiry. <a href="/privacy-premium" target="_blank" rel="noopener">Privacy notice</a></span></label>' +
       '<div class="row"><button type="button" class="btn pr go">Send enquiry</button><button type="button" class="btn s no">Cancel</button></div><div class="msg" role="alert"></div>';
     log.appendChild(card); scroll();
@@ -282,11 +290,23 @@
   /* ---------- UI events ---------- */
   function autosize() { input.style.height = '46px'; if (input.scrollHeight > 48) input.style.height = Math.min(input.scrollHeight, 110) + 'px'; }
   function open() { document.body.appendChild(host); panel.classList.add('on'); launcher.style.display = 'none'; launcher.setAttribute('aria-expanded', 'true'); store.set('hxai_open', '1'); track('ai_chat_opened'); setTimeout(function () { layout(); if (!isTouchLayout()) input.focus(); }, 50); }
-  function close() { panel.classList.remove('on', 'kb'); panel.style.top = ''; panel.style.height = ''; launcher.style.display = ''; launcher.setAttribute('aria-expanded', 'false'); store.set('hxai_open', '0'); launcher.focus(); }
-  function clearChat() {
-    if (msgs.length && !window.confirm('Clear this conversation and start a new one?')) return;
+  function close() { closeDialog(); panel.classList.remove('on', 'kb'); panel.style.top = ''; panel.style.height = ''; launcher.style.display = ''; launcher.setAttribute('aria-expanded', 'false'); store.set('hxai_open', '0'); launcher.focus(); }
+  function resetChat() {
     if (msgs.length && !closedSent) post('/api/close', { session_id: sessionId }, 10000);
+    gen++; setBusy(false); lastUserText = ''; input.value = ''; autosize();
     msgs = []; store.del('hxai_msgs'); sessionId = uuid(); store.set('hxai_sid', sessionId); closedSent = false; clearTimeout(idleTimer); renderHistory();
+  }
+  var dlg = null;
+  function closeDialog() { if (!dlg) return; dlg.remove(); dlg = null; panel.querySelector('[data-a=clear]').focus(); }
+  function clearChat() {
+    if (!msgs.length) return resetChat();
+    if (dlg) return;
+    dlg = h('div', 'ov', '<div class="dg" role="alertdialog" aria-modal="true" aria-labelledby="hxt"><h4 id="hxt">Start a new conversation?</h4><p>This clears the chat on this screen.</p><button type="button" class="btn s no">Cancel</button><button type="button" class="btn pr go">Start New Conversation</button></div>');
+    panel.appendChild(dlg);
+    var no = dlg.querySelector('.no'), go = dlg.querySelector('.go');
+    no.onclick = closeDialog; go.onclick = function () { closeDialog(); resetChat(); };
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); (root.activeElement === no ? go : no).focus(); } });
+    no.focus();
   }
   launcher.onclick = open;
   panel.addEventListener('click', function (e) {
@@ -297,7 +317,7 @@
   input.addEventListener('input', autosize);
   input.addEventListener('focus', function () { setTimeout(layout, 350); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('on')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('on')) { if (dlg) closeDialog(); else close(); } });
 
   document.body.appendChild(host);
   renderHistory();
