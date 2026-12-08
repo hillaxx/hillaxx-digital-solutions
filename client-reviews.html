@@ -50,7 +50,7 @@ body{background:linear-gradient(180deg,#f2f5f8 0,#f8fafc 380px);color:var(--rv-i
 <header class="rv-hero">
 <div class="rv-kicker">YOUR FEEDBACK MATTERS</div>
 <h1>Share your project experience</h1>
-<p>Tell us how your project went. Reviews can be submitted for projects marked Completed and remain private until an administrator has reviewed them.</p>
+<p>Tell us how your project went. Reviews can be submitted for projects marked Completed and remain private until an administrator approves them.</p>
 </header>
 <div id="rv-message" class="rv-status" role="status" aria-live="polite">Checking your secure sign-in…</div>
 <section class="rv-card">
@@ -70,10 +70,9 @@ body{background:linear-gradient(180deg,#f2f5f8 0,#f8fafc 380px);color:var(--rv-i
 <input id="rv-rating" type="hidden" value="5">
 <label for="rv-text">Your review</label>
 <textarea id="rv-text" rows="5" minlength="10" maxlength="1500" required placeholder="Tell us about your experience…"></textarea>
-<label for="rv-name">Your public display name</label>
-<input id="rv-name" maxlength="80" required autocomplete="name" placeholder="Enter the name you want shown with your review">
-<label class="rv-consent"><input id="rv-show-name" type="checkbox" required> <span>I agree that my chosen name and review may be displayed publicly if my review is selected for publication.</span></label>
-<p class="rv-muted" style="font-size:12px;line-height:1.6">Read our <a href="/review-policy" style="text-decoration:underline">Client Review Policy</a> to understand publication and privacy.</p>
+<label for="rv-name">Name to display (optional)</label>
+<input id="rv-name" maxlength="80" placeholder="Your preferred display name">
+<label class="rv-consent"><input id="rv-show-name" type="checkbox"> <span>I consent to displaying this name publicly if my review is approved.</span></label>
 <div class="rv-form-actions"><button class="rv-btn" type="submit" id="rv-submit">Submit review</button></div>
 </form>
 </section>
@@ -199,12 +198,9 @@ $('rv-form').addEventListener('submit',async e=>{
  if(!projectId){msg('Choose one of your completed projects before submitting.',true);return;}
  if(rating<1||rating>5){msg('Choose a star rating before submitting.',true);return;}
  if(reviewText.length<10){msg('Please write at least 10 characters in your review.',true);return;}
- const publicName=$('rv-name').value.trim();
- if(!publicName){msg('Please enter the name you want displayed with your review.',true);$('rv-name').focus();return;}
- if(!$('rv-show-name').checked){msg('Please confirm that your name may be displayed with your review.',true);$('rv-show-name').focus();return;}
  const btn=$('rv-submit');btn.disabled=true;btn.textContent='Saving review…';
  const editId=form.dataset.editId;
- const payload={project_id:projectId,rating,review_text:reviewText,display_name:publicName,show_name:true};
+ const payload={project_id:projectId,rating,review_text:reviewText,display_name:$('rv-name').value.trim()||null,show_name:$('rv-show-name').checked};
  try{
   let result;
   if(editId)result=await db.from('hillaxx_client_reviews').update(payload).eq('id',editId).eq('client_id',user.id);

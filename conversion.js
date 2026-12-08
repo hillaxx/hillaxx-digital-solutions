@@ -37,7 +37,7 @@ cfg(function(c){if(!c)return fail();var ctl=new AbortController(),to=setTimeout(
 fetch(c.supabaseUrl+'/rest/v1/enquiries',{method:'POST',signal:ctl.signal,headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(d)}).then(function(r){clearTimeout(to);if(r.status===201){try{localStorage.removeItem(KEY)}catch(e){}$('.hxq-box>h3',ov).hidden=true;$('.hxq-mode',ov).hidden=true;$('.hxq-box>p',ov).hidden=true;f.innerHTML='<h3>'+(mode==='con'?'Consultation request received':'Enquiry received')+'</h3><p>Thank you, '+d.name.replace(/[<>&]/g,'')+'. '+(mode==='con'?'Your request has been saved. It is not a confirmed appointment yet; we will contact you to confirm a time.':'Your enquiry has been saved. We will contact you on the details you gave.')+'</p><div class="hxq-act"><a class="hxq-b wa" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I just sent an enquiry through your website ('+d.service+').')+'">Also message us on WhatsApp</a><button class="hxq-b alt" type="button" onclick="this.closest(\'.hxq-ov\').remove();document.body.style.overflow=\'\'">Close</button></div>';ev('enquiry_completed',{service:d.service})}else fail()}).catch(function(){clearTimeout(to);fail()})})})}
 window.hxOpenEnquiry=open;window.hxCloseEnquiry=close;try{var q=new URLSearchParams(location.search);if(q.has('enquiry')||q.has('consult'))setTimeout(function(){open({pkg:q.get('enquiry')||'',consult:q.has('consult')})},600)}catch(e){}
 /* triggers: nav + hero "Start your project", package quote buttons */
-document.addEventListener('click',function(e){var a=e.target.closest('a.navcta,.hero-actions a[href="#contact"],#hxBar a.p');if(a){e.preventDefault();open()}},true);
+document.addEventListener('click',function(e){var a=e.target.closest('a.navcta,.hero-actions a[href="#contact"]');if(a){e.preventDefault();open()}},true);
 
 /* matchmaker */
 var NEED={'A website':['websites'],'An online store':['ecommerce','store'],'Online bookings':['booking'],'A business or membership system':['systems'],'An Android app':['android','mobile']};
@@ -55,9 +55,4 @@ $('.hxq-b',res).onclick=function(){open({pkg:pick.name,msg:'I am '+st.who.toLowe
 $('.wa',res).href=waLink('Hello Hillaxx Digital, I am '+st.who.toLowerCase()+' and need '+key.toLowerCase()+'. The suggested package was '+pick.name+'. Please advise.');
 $('[data-svc]',res).href='/'+(SLUG[pick.cat]||'websites');$('[data-r]',res).onclick=function(){st={};step()};box.appendChild(res);ev('matchmaker_result',{package:pick.name})}
 step();
-/* sticky mobile bar */
-var bar=el('<nav id="hxBar" aria-label="Quick actions"><a class="w" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I would like to discuss a project.')+'">WhatsApp</a><a class="p" href="/#contact">Start project</a><a href="/#services-pricing">Services</a></nav>');document.body.appendChild(bar);
 })();
-
-/* HILLAXX AI assistant loader (added). Remove this block to disable the chat widget. */
-(function(){try{if(window.__hxAiLoaded)return;var s=document.createElement('script');s.src='/hillaxx-ai.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();

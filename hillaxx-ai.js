@@ -104,7 +104,7 @@
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
     '<div class="f"><div class="fr"><textarea rows="1" maxlength="1000" placeholder="Type your question…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
-    '<div class="note"><span>AI assistant, may make mistakes.</span><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
+    '<div class="note"><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
   root.appendChild(launcher); root.appendChild(panel);
   var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send');
