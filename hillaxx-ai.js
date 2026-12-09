@@ -183,7 +183,7 @@
     text = (text || '').trim(); if (!text || busy) return;
     input.value = ''; autosize(); var c = log.querySelector('.chips'); if (c) c.remove();
     lastUserText = text; if (!isRetry) lastId = uuid(); var mine = gen, id = lastId;
-    var recent = msgs.slice(-12).map(function (m) { return { role: m.r === 'assistant' ? 'assistant' : 'user', content: String(m.t || '').slice(0, 500) }; });
+    var recent = msgs.filter(function (m) { return m.r === 'user' || m.r === 'assistant'; }).slice(-12).map(function (m) { return { role: m.r, content: m.t.slice(0, 2000) }; });
     if (!isRetry) bubble('user', text, true);
     setBusy(true); typing(true); closedSent = false; clearTimeout(idleTimer); track('ai_message_sent');
     post('/api/chat', { session_id: sessionId, message: text, page: location.pathname, message_id: id, recent: recent }, 60000).then(function (res) {

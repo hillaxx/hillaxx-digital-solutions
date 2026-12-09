@@ -1,3 +1,4 @@
+var BUILD_ID = "2026-12-09.3";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -11,7 +12,6 @@ __export(chat_exports, {
 });
 
 // src/_lib/core.js
-var BUILD_ID = "2026-12-09.2";
 var DEFAULT_SUPABASE_URL = "https://vzaltymgmkqhrtiyicjz.supabase.co";
 var OWNER_DEFAULT = "hillaryk171@gmail.com";
 var WHATSAPP = "+254 746 064 990";
@@ -587,9 +587,9 @@ var TOOLS = [{
     required: ["name", "phone", "service", "project_summary"]
   }
 }];
-var MODEL_CHAIN = ["claude-haiku-5-5", "claude-haiku-4-5", "claude-sonnet-5-5"];
+var MODEL_CHAIN = ["claude-haiku-4-5-20251001", "claude-sonnet-5"];
 // Free mode: used whenever a Workers AI binding named "AI" exists.
-var FREE_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
+var FREE_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
 var FREE_TOPICS = [["Website design", /web|site/i], ["E-commerce", /shop|store|commerce|sell/i], ["Online booking", /book|appointment/i], ["Custom business", /system|software|inventory|member|sacco|chama/i], ["Android", /android|app\b|apps/i], ["Website & system maintenance", /maint|support|care/i], ["Optional add-ons", /add-?on|m-?pesa|extra|migration|database/i], ["Project experience", /example|portfolio|previous|work|project/i], ["Client Portal", /portal|review|log ?in/i], ["Privacy", /privacy|data/i]];
 function freeSystem(messages) {
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
@@ -892,7 +892,6 @@ async function flushStale(env, { limit = 5, excludeSession = null } = {}) {
 
 // src/api/chat.js
 var HISTORY_LIMIT = 24;
-// No fixed per-conversation message-count ceiling. Abuse protection remains rate-based.
 async function onRequestPost(context) {
   const { request, env } = context;
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
@@ -927,14 +926,17 @@ async function onRequestPost(context) {
   const mid = UUID_RE.test(String(body.message_id || "")) ? String(body.message_id) : "";
   if (mid) {
     const i = stored.findIndex((m) => m.mid === mid && m.role === "user" && !m.failed);
-    if (i >= 0 && stored[i + 1]) return json({ reply: stored[i + 1].content.replace("\n[Enquiry summary shown to visitor for review]", ""), enquiry_draft: null, open_form: false, mode: "replay" });
+    if (i >= 0 && stored[i + 1]) return json({ reply: stored[i + 1].content.replace("\n[Enquiry summary shown to visitor for review]", ""), enquiry_draft: null, open_form: false, mode: "replay", build: BUILD_ID });
     stored = stored.filter((m) => !(m.mid === mid && m.failed));
   }
   let history = normaliseHistory(stored.filter((m) => !m.failed).slice(-HISTORY_LIMIT));
-  if (!history.length && Array.isArray(body.recent)) history = normaliseHistory(body.recent.slice(-12).map((item) => {
-    if (typeof item === "string") return { role: "user", content: cleanText(item, 500) };
-    return { role: item?.role === "assistant" ? "assistant" : "user", content: cleanText(item?.content, 500) };
-  }));
+  if (!history.length && Array.isArray(body.recent)) {
+    history = normaliseHistory(body.recent.slice(-12).map((item) => {
+      if (typeof item === "string") return { role: "user", content: cleanText(item, 500) };
+      const role = item?.role === "assistant" ? "assistant" : item?.role === "user" ? "user" : "";
+      return role ? { role, content: cleanText(item.content, 2e3) } : null;
+    }).filter(Boolean));
+  }
   const messages = normaliseHistory([...history, { role: "user", content: message }]);
   const userTexts = [...history.filter((m) => m.role === "user").map((m) => m.content), message];
   let reply = "", draft = null, openForm = false, mode = "ai", problem;
@@ -1210,6 +1212,7 @@ async function onRequestGet2({ request, env }) {
   const out = {
     ok: true,
     assistant: "HILLAXX AI",
+    build: BUILD_ID,
     knowledge_version: KB_VERSION,
     brain_version: BRAIN_VERSION,
     sales_mode: SALES_MODE,

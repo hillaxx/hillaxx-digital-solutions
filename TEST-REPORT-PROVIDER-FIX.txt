@@ -1,0 +1,41 @@
+HILLAXX AI — PROVIDER RECOVERY TEST REPORT
+Build: 2026-12-09.3
+
+PASS — JavaScript syntax
+- node --check _worker.js
+- node --check hillaxx-ai.js
+
+PASS — Cloudflare model fallback simulation
+- Simulated the primary Workers AI model failing.
+- The Worker correctly attempted the second model:
+  @cf/meta/llama-3.1-8b-instruct-fast
+- The second model returned a response; chat mode was "ai".
+
+PASS — Anthropic fallback simulation
+- Simulated Workers AI not being bound and an Anthropic API key being configured.
+- Worker requested claude-haiku-4-5-20251001.
+- Simulated provider returned a response; chat mode was "ai".
+
+PASS — Unrestricted conversation count
+- Sent 65 consecutive chat requests in one session ID.
+- All 65 requests returned HTTP 200 with AI replies.
+- No conversation_limit response occurred.
+
+PASS — Build identification
+- API response header: x-hillaxx-ai-build: 2026-12-09.3.
+- Chat JSON includes build: 2026-12-09.3.
+
+PASS — Frontend history role mapping
+- Browser sends both user and assistant messages with explicit roles.
+- Worker accepts role-preserving fallback history.
+
+NOT TESTED — LIVE PRODUCTION
+- The live Cloudflare environment variables and bindings cannot be inspected from
+  this local build environment.
+- No live AI-provider request, Supabase write, email, or enquiry submission was made.
+- After deployment, use /api/status?check=ai to confirm the real provider works.
+
+IMPORTANT
+The provider simulations use mocked responses. They verify Worker control flow and
+model selection, not the user's actual Cloudflare binding, Anthropic key, provider
+quota, billing status, or live network connectivity.
