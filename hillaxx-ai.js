@@ -105,7 +105,7 @@
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
     '<div class="f"><div class="fr"><textarea rows="1" maxlength="2000" placeholder="Ask me anything…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
-    '<div class="note"><span>AI can make mistakes. Chats may be reviewed by Hillaxx.</span><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
+    '<div class="note"><a href="/privacy-premium" target="_blank" rel="noopener">Privacy notice</a><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
   root.appendChild(launcher); root.appendChild(panel);
   var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send');
@@ -126,7 +126,9 @@
     c.appendChild(more); log.appendChild(c); scroll();
   }
   function addServiceCard(userText, reply) {
-    var text = (String(userText || '') + ' ' + String(reply || '')).toLowerCase();
+    var text = String(userText || '').toLowerCase();
+    var serviceIntent = /\b(i need|i want|looking for|help me choose|can you (?:build|make|develop|design)|do you offer|does hillaxx|your services|quote|quotation|package|improve my|update my|maintain my|build me|create me)\b/.test(text);
+    if (!serviceIntent) return;
     var item = null;
     if (/android app|mobile app|\bandroid\b/.test(text)) item = ['Android apps', 'Explore app development', '/android'];
     else if (/online store|e-?commerce|checkout|sell online|product catalogue/.test(text)) item = ['Online stores', 'Explore online store packages', '/ecommerce'];
@@ -149,7 +151,7 @@
     if (askedPrice) choices = ['Compare suitable options', 'What is included?', 'Discuss my requirements'];
     else if (paymentFeature) choices = ['M-Pesa integration', 'Card payment options', 'How would checkout work?'];
     else if (serviceInterest) choices = ['Tell you about my business', 'Explain my main challenge', 'Discuss the features I need'];
-    else choices = ['Explore services', 'Help me choose a solution', 'Speak to a consultant'];
+    else return;
     if (log.querySelector('.chips')) return;
     var c = h('div', 'chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Suggested next steps');
     choices.forEach(function (q) { var b = h('button', '', esc(q)); b.type = 'button'; b.onclick = function () { c.remove(); send(q); }; c.appendChild(b); });
