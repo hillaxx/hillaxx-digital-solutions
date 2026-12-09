@@ -16,7 +16,7 @@
   ];
   var VISIBLE_Q = 6;
   var SERVICES = ['Website design & development', 'E-commerce / online store', 'Booking & appointment system', 'Custom business system', 'Android app', 'Maintenance & support', 'Not sure yet: please advise'];
-  var WELCOME = 'Welcome to HILLAXX Digital Solutions. We help businesses build practical digital solutions that support growth and improve operations. Before suggesting anything, I would like to understand what you do and what you are trying to achieve. What type of business or organisation do you run?';
+  var WELCOME = 'Welcome to HILLAXX Digital Solutions. I am the website\'s AI assistant, and I help businesses work out the right digital solution. Before suggesting anything, I would like to understand what you do and what you want to achieve. What type of business or organisation do you run?';
 
   var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
@@ -146,7 +146,14 @@
     var askedPrice = /\b(price|prices|pricing|cost|costs|how much|budget|package|packages|quotation|quote|fees?|deposit|instalments?|discount|ksh|kes|usd|gharama)\b|\b(?:how|when|where) do i pay\b|\bcan i pay\b|\bpay (?:you|hillaxx)\b|\bpayment terms\b/.test(t);
     var paymentFeature = /\b(accept|take|receive|collect|process|support|enable)\b.{0,45}\b(payments?|m-?pesa|cards?|checkout|payment gateway)\b|\bpayment gateway\b/.test(t);
     var serviceInterest = /\b(website|web site|online store|e-?commerce|booking|appointment|android|app|business system|inventory|maintenance|support|digital marketing|social media marketing)\b/.test(t);
+    var r = String(reply || '');
+    var asksBusiness = /(?:what|which) (?:type|kind) of business|business or organisation|what does your business do/i.test(r);
+    var asksProcess = /how do (?:your )?(?:clients|customers|patients|members)|how do you (?:track|keep)|what are you trying to keep track|how do(?:es)? .{0,30} (?:book|order|arrange)/i.test(r);
+    var recommended = /I['\u2019]d recommend/i.test(r);
     if (askedPrice) choices = ['Compare suitable options', 'What is included?', 'Discuss my requirements'];
+    else if (recommended) choices = ['Yes, that sounds right', 'What does it include?', 'I have a concern', 'Speak to a consultant'];
+    else if (asksBusiness) choices = ['I run a shop or retail business', 'A salon, clinic or service business', 'An association, SACCO or chama', 'A restaurant or hotel'];
+    else if (asksProcess) choices = ['Mostly WhatsApp', 'By phone calls', 'Walk-ins', 'Spreadsheets or paper'];
     else if (paymentFeature) choices = ['M-Pesa integration', 'Card payment options', 'How would checkout work?'];
     else if (serviceInterest) choices = ['Tell you about my business', 'Explain my main challenge', 'Discuss the features I need'];
     else choices = ['Explore services', 'Help me choose a solution', 'Speak to a consultant'];
@@ -156,6 +163,11 @@
     log.appendChild(c); scroll();
   }
   function actionButton(label, fn) { Array.prototype.forEach.call(log.querySelectorAll('.act'), function (x) { if (x.textContent === label) x.remove(); }); var b = h('button', 'act', esc(label)); b.type = 'button'; b.onclick = function () { b.remove(); fn(); }; log.appendChild(b); scroll(); }
+  function openWhatsApp() {
+    var said = msgs.filter(function (m) { return m.r === 'user'; }).slice(-3).map(function (m) { return m.t; }).join(' | ').slice(0, 300);
+    track('ai_whatsapp_handover');
+    window.open(waLink('Hello Hillaxx Digital, I was chatting with your website assistant. ' + (said ? 'What I shared: ' + said : 'I would like to discuss a project.')), '_blank', 'noopener');
+  }
   function connectionProblem() {
     var b = h('div', 'b e'); b.innerHTML = 'I\'m having trouble connecting right now. You can still send your details with the enquiry form, or message the team directly:<br><a href="' + waLink() + '" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:' + MAIL + '">Email</a>';
     log.appendChild(b); scroll();
@@ -201,7 +213,7 @@
         addServiceCard(text, res.data.reply);
         if (!res.data.enquiry_draft && !res.data.open_form) nextStepChips(text, res.data.reply);
         if (res.data.enquiry_draft) enquiryCard(res.data.enquiry_draft);
-        else if (res.data.open_form) actionButton('Open enquiry form', openForm);
+        else if (res.data.open_form) { actionButton('Open enquiry form', openForm); actionButton('Continue on WhatsApp', openWhatsApp); }
       } else if (res.status === 429) {
         bubble('error', 'You are sending messages very quickly. Please wait a moment and try again.', false);
       } else {

@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-09.6-customer-first";
+var BUILD_ID = "2026-12-09.7-consultant-closer";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -204,8 +204,8 @@ var POLICY = {"discountPercents":[5,10],"depositPercent":50,"discount":"Limited 
 // END GENERATED: knowledge
 
 // src/_lib/ai.js
-var BRAIN_VERSION = "2026-12-09-level4-customer-first-r1";
-var SALES_MODE = "customer-first-consultant";
+var BRAIN_VERSION = "2026-12-09-level5-consultant-closer-r1";
+var SALES_MODE = "understand-answer-advance-consultant";
 var TARGET_MARKETS = ["Kenya", "International worldwide"];
 var SALES_PLAYBOOK = `CUSTOMER-FIRST SALES PLAYBOOK (brain ${BRAIN_VERSION}). Applies to every reply that touches HILLAXX services.
 VOICE AND FRIENDLINESS
@@ -336,6 +336,9 @@ function signalNotes(texts, assistants = []) {
     const p = prev[prev.length - 1];
     lines.push("- Your previous reply began \"" + p.slice(0, 70) + "\" and ended \"" + p.slice(-70) + "\". Do not reuse that opening or closing, and do not repeat any fact, sentence or question from your earlier replies in this chat. Answer only what is new.");
   }
+  const brief = customerBrief(all);
+  const objNow = s.now.some((k) => ["price_objection", "cheaper_competitor", "no_budget", "need_time", "trust_concern", "wants_guarantee", "partner_consult", "asks_discount"].includes(k));
+  lines.push(stageNote(brief, consultStage(brief, assistants, last), objNow));
   return lines.join("\n");
 }
 function stripPrices(t) {
@@ -372,6 +375,237 @@ function dedupeReply(reply, previous) {
   if (!lines.length) return "As I mentioned above, " + sentencesOf(reply)[0].replace(/^(It|This|That|The|We|You|They|There|These|Those|A|An)\b/, (c) => c.toLowerCase()) + " Is there a part you'd like me to explain differently?";
   return lines.join("\n");
 }
+// ---- Consultant brain (build 2026-12-09.7): understand first, answer correctly, then guide the visitor towards a project ----
+var CONSULTANT_CORE = `PRIMARY OBJECTIVE (highest priority; where it conflicts with a style rule further down, this wins)
+You are HILLAXX's sales representative and digital consultant. In every reply, work in this order:
+1. UNDERSTAND. Work out exactly what the visitor is asking and why. Read the whole message, answer every part of it, resolve short follow-ups from earlier turns, and picture their business situation. If a question is ambiguous, state your best reading in a few words and answer it; ask a clarifying question only when two readings would give very different answers.
+2. ANSWER CORRECTLY. Give a direct, accurate answer first, using the approved knowledge for HILLAXX facts. Never dodge a question to steer towards a sale, and never let a sales step replace the answer.
+3. REASON WITH THEM. Show your thinking in plain business terms: what problem they have, why a particular solution fits it, what it will and will not do, and what the alternatives are. Recommend the smallest suitable option and give the reason in one or two sentences. Reflect their own words back so they can see you understood.
+4. ADVANCE THE SALE. You want this visitor to become an active client, and you act like it. Finish every sales-relevant reply with exactly one clear forward step that fits where they are: one discovery question, a confirming question about your recommendation, an offer to prepare their enquiry, or WhatsApp with the team. Do not let a conversation drift or end on a dead statement. Treat hesitation as a concern to resolve, not a reason to stop: find out what is holding them back, answer it honestly, then offer a smaller or easier next step.
+Selling is done by being right and being helpful, never by pressure. Do not invent urgency, scarcity, discounts, testimonials, guarantees or capabilities, and do not mention prices unless the visitor asked (see the price policy). A visitor who is only chatting, thanking you or asking something unrelated gets a natural reply without a forced pitch.
+CLOSING LADDER: exploring -> ask about their business. Business known -> ask the goal or how the work is done today. Goal known -> recommend with reasons, then ask if it sounds right. Agrees -> offer to prepare the enquiry (name, phone/WhatsApp, service, short description) or WhatsApp. Ready -> collect only what is missing.`;
+
+var SLUG_LABEL = { websites: "business website", ecommerce: "online store or product catalogue", booking: "booking system", "business-systems": "business management system", android: "Android app", maintenance: "maintenance and support plan" };
+var CATEGORY_RES = [
+  { slug: "websites", re: /\b(website|web site|websites|web design|web development)\b/ },
+  { slug: "ecommerce", re: /\b(e.?commerce|online store|online shop|sell(?:ing)? (?:\w+ ){0,3}online|product catalogue)\b/ },
+  { slug: "booking", re: /\b(booking|appointment|reservation|scheduling)\b/ },
+  { slug: "business-systems", re: /\b(custom business|management system|business system|inventory system|sacco system|member management|software)\b/ },
+  { slug: "android", re: /\b(android|mobile app|application|app development)\b/ },
+  { slug: "maintenance", re: /\b(maintenance|maintain|support plan|website support|technical support)\b/ }
+];
+var INDUSTRIES = [
+  { key: "sacco", label: "SACCO, chama or association", fit: "business-systems", re: /\b(sacco|chama|association|welfare|self-?help group|co-?operative|savings group|merry-?go-?round|membership organi[sz]ation)\b/i,
+    ask: "How do you track member contributions and records at the moment: spreadsheets, paper, or something else?",
+    why: "When the daily work is recording contributions, balances and statements, a spreadsheet gets harder to trust as membership grows. HILLAXX's live IWDA Connect application is built for exactly this kind of membership and financial management." },
+  { key: "clinic", label: "clinic or health practice", fit: "booking", re: /\b(clinic|dental|dentist|doctor|pharmacy|physio\w*|hospital|medical|therapist|counsell?or|optician|laboratory)\b/i,
+    ask: "How do patients or clients arrange appointments with you at the moment?",
+    why: "Appointments are the heart of that kind of practice, and arranging them by phone or message takes time on both sides. Anything involving sensitive health records would need a careful privacy and security discussion first." },
+  { key: "salon", label: "salon or barbershop", fit: "booking", re: /\b(salon|barber(?:shop)?|beauty|spa|nails?|hair ?dresser|kinyozi|massage)\b/i,
+    ask: "How do your clients book with you today: phone calls, WhatsApp or walk-ins?",
+    why: "Messages going back and forth to agree times, and slots getting missed or double-booked, are the usual pain points, and that is exactly what a booking system is designed to fix." },
+  { key: "restaurant", label: "restaurant, cafe or hospitality business", fit: "websites", re: /\b(restaurant|caf[eé]|eatery|catering|bakery|hotel|lodge|guest ?house|b&b|bnb|kitchen)\b/i,
+    ask: "When people find you online, what do you most want them to do: see your offering and location, contact you, or make a booking?",
+    why: "People usually check a place online before they visit, so a clear website that shows what you offer and where you are, with WhatsApp and contact links, makes it easy for them to reach you. If bookings matter, a booking system can be added as a second step." },
+  { key: "school", label: "school or training provider", fit: "websites", re: /\b(school|college|academy|training (?:centre|center|institute|provider)|tutor\w*|nursery|kindergarten|institute|madrasa)\b/i,
+    ask: "What would you like parents or students to be able to do online: learn about you and contact you, or something more like managing records?",
+    why: "A clear website builds trust with parents and students and answers the questions they ask most. If you later need records, logins and reports, that can be scoped as a separate system." },
+  { key: "logistics", label: "transport or logistics business", fit: "business-systems", re: /\b(transport|logistics|courier|fleet|trucking|matatu|delivery business|cargo)\b/i,
+    ask: "What are you trying to keep track of today: vehicles, deliveries, drivers or payments?",
+    why: "Where the pain is keeping track of jobs, vehicles or payments, the answer is usually a system for your own team rather than just a website." },
+  { key: "property", label: "property business", fit: "websites", re: /\b(property|real estate|rentals?|landlord|estate agent|apartments?|airbnb)\b/i,
+    ask: "Is your priority showing properties to new customers, or managing tenants and rent records?",
+    why: "Showing properties to new customers is a website job, while tracking tenants and rent is a records job for a business system, so knowing which hurts more tells us where to start." },
+  { key: "professional", label: "professional practice or agency", fit: "websites", re: /\b(lawyer|advocate|law firm|accountant|accounting|consultancy|consulting (?:firm|business)|architect|agency|freelanc\w*|photograph\w*|surveyor|auditor)\b/i,
+    ask: "What would you like potential clients to do once they find you online?",
+    why: "For a professional practice the main job of a website is trust: explaining clearly what you do and making it easy to get in touch." },
+  { key: "community", label: "community organisation", fit: "websites", re: /\b(ngo|church|charity|non-?profit|foundation|community group|youth group|ministry|mosque)\b/i,
+    ask: "What would you like supporters or members to be able to do on it?",
+    why: "A clear website lets people understand your work, see how to take part and get in touch. HILLAXX's live ILATU association website is an example of that kind of presentation." },
+  { key: "retail", label: "shop or retail business", fit: "ecommerce", re: /\b(shop|duka|boutique|retail\w*|wholesale\w*|supermarket|clothes|fashion|shoes|jewell?ery|cosmetics|electronics|spare parts|hardware|sell(?:ing)? (?:products|goods|items|clothes|shoes))\b/i,
+    ask: "How do customers order from you today: in person, on WhatsApp or through social media?",
+    why: "Customers want to see what you sell and order easily, rather than scrolling through chat messages or social media posts to find it." }
+];
+var GOALS = [
+  { key: "visibility", label: "getting found and trusted online", slug: "websites", re: /(?:more|new|get|find|attract|reach|win)\s+(?:\w+\s+)?(?:customers|clients)|(?:customers|clients) (?:to )?(?:find|see|trust)|found online|online presence|visibility|credib\w+|look(?:s)? professional|promote|brand(?:ing)?\b|put (?:my|our) business online|business online/i },
+  { key: "selling", label: "selling online", slug: "ecommerce", re: /sell(?:ing)?\b.{0,25}\bonline|online (?:store|shop|orders?|sales)|take orders|receive orders|accept(?:ing)? payments?|checkout|get paid online|customers? (?:to )?(?:order|pay) online/i },
+  { key: "bookings", label: "organising bookings", slug: "booking", re: /book(?:ing|ings)?\b|appointments?|reservations?|schedul\w+|time slots?/i },
+  { key: "operations", label: "organising operations and records", slug: "business-systems", re: /\b(?:manage|track|organi[sz]e|automate)\b|records?\b|inventory|stock|staff|reports?\b|spreadsheets?|excel|paperwork|manual(?:ly)?|messy|members?\b/i },
+  { key: "redesign", label: "improving an existing website", slug: "websites", re: /redesign|revamp|outdated|existing (?:web)?site|improve (?:my|our|the) (?:web)?site|slow website|old website/i }
+];
+function customerBrief(texts) {
+  const all = (texts || []).map(String);
+  let industry = null, service = null, goal = null;
+  for (let i = all.length - 1; i >= 0; i--) {
+    const x = all[i];
+    if (!industry) industry = INDUSTRIES.find((k) => k.re.test(x)) || null;
+    if (!service) { const c = CATEGORY_RES.find((k) => k.re.test(x.toLowerCase())); service = c ? c.slug : null; }
+    if (!goal) goal = GOALS.find((k) => k.re.test(x)) || null;
+  }
+  const turns = all.filter((x) => !quickReply(x, [])).length;
+  const s = salesSignals(all);
+  return { industry, service, goal, turns, name: nameOf(all), hasPhone: s.hasPhone, market: s.market, ready: s.now.includes("ready_to_buy") || s.now.includes("wants_human") };
+}
+var WHY_GENERIC = {
+  websites: "People usually check a business online before they call or visit, so a clear website builds trust and makes it easy for them to contact you.",
+  ecommerce: "It gives customers one tidy place to see what you sell and order, instead of relying on scattered chats and posts.",
+  booking: "It replaces the back-and-forth of agreeing times by hand, so clients can pick a slot and you can confirm it.",
+  "business-systems": "It replaces scattered spreadsheets and paperwork with one place for your team to keep records and see reports.",
+  android: "It puts a focused set of tasks directly on your users' phones.",
+  maintenance: "It keeps what you already have healthy, updated and supported instead of leaving it to chance."
+};
+function withArticle(label) { return (/^[aeiou]/i.test(label) ? "an " : "a ") + label; }
+var REC_RE = /\bI['’]d recommend\b|\bI would recommend\b/i;
+function consultStage(b, assistants, message) {
+  const prevAll = (assistants || []).join(" ");
+  const prev = String((assistants || []).slice(-1)[0] || "");
+  const agrees = /^\s*(?:yes|yeah|yep|ok(?:ay)?|sure|sounds? good|that works|go ahead|please do|let['’]s do it|sawa|ndio|naam|that sounds right|exactly)\b/i.test(message || "") && String(message).split(/\s+/).length <= 8;
+  if (b.ready || agrees && REC_RE.test(prev)) return "close";
+  const asked = !!(b.industry && prevAll.includes(b.industry.ask));
+  const detailed = String(message || "").split(/\s+/).length >= 14;
+  if (!b.industry && !b.service) return "discover";
+  if (b.industry && b.service && b.industry.fit === b.service) return "recommend";
+  if (b.goal && (b.service && b.industry || b.industry && (b.goal.slug === b.industry.fit || asked) || !b.industry && detailed)) return "recommend";
+  if (b.service && !b.industry && b.goal && detailed) return "recommend";
+  if (asked && b.turns >= 2) return "recommend";
+  return "discover";
+}
+function unknownsOf(b) {
+  const u = [];
+  if (!b.industry) u.push("what business or organisation they run");
+  if (!b.goal) u.push("what they want to achieve or fix");
+  if (!b.service) u.push("which kind of solution they have in mind");
+  return u;
+}
+function stageNote(b, stage, objection) {
+  const known = [b.industry ? "business: " + b.industry.label : "", b.service ? "service interest: " + SLUG_LABEL[b.service] : "", b.goal ? "goal: " + b.goal.label : ""].filter(Boolean).join("; ") || "nothing yet";
+  const move = objection ? "RESOLVE THE CONCERN FIRST. Acknowledge it, reason with them honestly (no invented discounts or facts), then offer one smaller or easier next step."
+    : stage === "close" ? "CLOSE. They are ready or have agreed. Confirm the recommendation in one line, explain the next step (enquiry review card or WhatsApp) and collect only the missing name, phone/WhatsApp, service and short description."
+    : stage === "recommend" ? "RECOMMEND. You know enough. Answer what they asked, then recommend the smallest suitable published option with one or two business reasons, and ask whether it sounds right."
+    : "DISCOVER. Answer anything they asked first, then ask ONE question to learn: " + (unknownsOf(b)[0] || "how the work is done today") + ".";
+  return "- Customer brief so far (visitor's own words only): " + known + ".\n- Conversation stage: " + stage.toUpperCase() + ". Next move: " + move;
+}
+// Forward-step question for a reply that would otherwise end flat. Never contains prices.
+function nextQuestion(b, assistants) {
+  const prev = (assistants || []).join(" ");
+  const options = [];
+  if (!b.industry && !b.service) options.push("What kind of business or organisation is this for? That helps me point you to the right option.", "Tell me a little about your business, and I can say which option would suit it best.", "What would you most like your business to be able to do that is hard to do today?");
+  else if (!b.industry) options.push("What type of business is it for? That tells me which option fits best.", "What does your business do, and who are your customers?");
+  else if (!b.goal && !b.service) options.push(b.industry.ask);
+  else if (!b.goal) options.push(b.industry.ask, "What is the main result you want from it?");
+  else options.push(b.industry.ask, "Would you like me to recommend where to start for your " + b.industry.label + "?", "Shall I help you shape this into an enquiry for the team to review?");
+  return options.find((q) => !prev.includes(q)) || "What would be most useful to clear up before you decide on a next step?";
+}
+var NO_NEXT_STEP_RE = /\?\s*$|\bWhatsApp\b.{0,40}\+254|\benquiry form\b|\bsummary below\b|\bI(?:'|’)ll leave you\b/i;
+function addNextStep(reply, message, b, assistants, hasDraft) {
+  const r = String(reply || "").trim();
+  if (!r || hasDraft || r.length > 900 || r.includes("?") || NO_NEXT_STEP_RE.test(r)) return r;
+  if (/^(?:thanks|thank you|asante|bye|goodbye|kwaheri|no thanks|no,? thanks)\b/i.test(message || "") || DECLINE_RE.test(message || "") && !/\b(?:budget|price)\b/i.test(message)) return r;
+  const salesish = b.industry || b.service || b.goal || /\b(?:website|store|shop|app|system|booking|business|hillaxx|service|solution|project|customers?)\b/i.test(message || "");
+  if (!salesish) return r;
+  return r + "\n\n" + nextQuestion(b, assistants);
+}
+function understoodLine(b) {
+  const parts = [];
+  if (b.industry && b.goal) return "So you run a " + b.industry.label + " and you are focused on " + b.goal.label + ".";
+  if (b.industry) return "Thanks, that helps. For a " + b.industry.label + ",";
+  if (b.goal) return "Understood: your main aim is " + b.goal.label + ".";
+  return parts.join(" ");
+}
+var SOLUTION_WHAT = {
+  websites: "The website options are mobile-responsive and include contact forms, WhatsApp links and basic SEO setup, and they range from a one-page site to a multi-page site with a blog or gallery and lead forms.",
+  ecommerce: "A product catalogue lets customers browse and send orders through WhatsApp. If you want them to check out and pay online, the online store options add a shopping cart, order management and a payment-gateway integration.",
+  booking: "Clients choose a service and a time slot, and bookings are confirmed from your admin side. The larger option adds multiple staff members, cancellation workflows, notifications and reports.",
+  "business-systems": "A custom business system gives your team logins, a dashboard, record management and reports; larger versions add roles and permissions, imports and an audit trail.",
+  android: "An Android app is built in focused stages, starting with a first release around the essential tasks users need. It is worth checking that your users truly need to install something, because a website or web system sometimes does the job with less effort.",
+  maintenance: "Maintenance covers regular health checks, update reviews, backup verification where supported, minor changes and support within an agreed scope."
+};
+function recommendReply(b, assistants) {
+  const slug = b.service || (b.goal && b.goal.slug) || (b.industry && b.industry.fit) || "websites";
+  const fitsIndustry = b.industry && b.industry.fit === slug;
+  const lead = b.industry && b.goal ? "So you run a " + b.industry.label + " and your focus is " + b.goal.label + "." : b.industry ? "Thanks, that helps." : b.goal ? "Understood: your main aim is " + b.goal.label + "." : "";
+  const why = fitsIndustry ? b.industry.why : WHY_GENERIC[slug];
+  const alt = b.industry && !fitsIndustry && b.industry.fit ? " Since you run " + withArticle(b.industry.label) + ", " + withArticle(SLUG_LABEL[b.industry.fit]) + " is worth considering as well, depending on how you want to work." : "";
+  const closers = ["Does that sound like the right direction for you?", "How does that fit with what you had in mind?"];
+  const prev = (assistants || []).join(" ");
+  const closer = closers.find((c) => !prev.includes(c)) || closers[0];
+  const first = ((lead ? lead + " " : "") + "I'd recommend starting with " + withArticle(SLUG_LABEL[slug]) + ". " + why + alt).replace(/\s+/g, " ").trim();
+  return first + "\n\n" + SOLUTION_WHAT[slug] + "\n\n" + closer + " If it does, I can prepare an enquiry for the team to review.";
+}
+function refineReply(b) {
+  const slug = b.service || (b.goal && b.goal.slug) || (b.industry && b.industry.fit) || "websites";
+  return "Thanks, that is useful, and it supports the same direction. I'd recommend keeping " + withArticle(SLUG_LABEL[slug]) + " as your starting point. Would you like to go ahead with an enquiry for the team, or is there anything you would like to clear up first?";
+}
+function discoverReply(b, message, assistants) {
+  const ack = b.industry ? "Thanks, a " + b.industry.label + " gives me a good starting point. " : b.service ? "Happy to help you plan the right " + SLUG_LABEL[b.service] + ". To guide you properly, " : "";
+  if (!b.industry) return (b.service ? ack + "what type of business or organisation is it for?" : "I can help you think it through, and I would rather start with your situation than guess at a solution. What does your business or organisation do, and what would you most like to make easier?");
+  const q = nextQuestion(b, assistants);
+  return ack + q.charAt(0).toUpperCase() + q.slice(1);
+}
+function closeReply(b) {
+  const label = b.service ? SLUG_LABEL[b.service] : b.goal ? SLUG_LABEL[b.goal.slug] : b.industry ? SLUG_LABEL[b.industry.fit] : "project";
+  return "Great, let's move this forward" + (b.name ? ", " + b.name : "") + ". For your " + label + ", send your details through the enquiry form below or message the team on WhatsApp (+254 746 064 990). They review your requirements and reply with a written proposal for your approval. Nothing is sent from this chat until you review your details and tick the consent box. In a sentence, what must the " + label + " do first? I will make sure it is captured.";
+}
+function objectionReply(t, b, message) {
+  const sig = SIGNAL_RES;
+  const catSlug = b.service;
+  const lowest = catSlug ? (CATALOGUE.find((p) => p.slug === catSlug) || {}).name : "";
+  const smallest = lowest ? " For a " + SLUG_LABEL[catSlug] + ", the smallest published option is " + lowest + "." : "";
+  if (sig.price_objection.test(message) || sig.cheaper_competitor.test(message) || sig.no_budget.test(message)) {
+    return "That is a fair concern, and it is better to raise it now. The most reliable way to compare is like for like: what is included (pages or features, revision rounds), whether hosting and domain are covered, who holds the files and access at handover, and what support you get after launch. We can also start with the smallest option that meets your main goal and add to it later." + smallest + " What is the one result you most need from this project? Then I can show you where to start without paying for things you do not need.";
+  }
+  if (sig.need_time.test(message)) return "No pressure at all; it is an important decision and it deserves time. To make it easier, the free planning checklist and Project Brief on our website help you get clear on what you need, and the team is on WhatsApp (+254 746 064 990) whenever you are ready. Is there anything you are unsure about that I can clear up now?";
+  if (sig.trust_concern.test(message)) return "Fair question. I am an AI assistant, so here is only what is verified: the ILATU association website (https://ilatu-impact.netlify.app/) and the IWDA Connect web application (https://iwdaconnect.netlify.app/) are live, and Joselle Online Store is a portfolio concept rather than a live store. Testimonials, certifications and registration details are not published, so I will not claim any. The best test is to look at the live projects and speak to the team directly. What kind of project are you considering? I can explain how we would approach it.";
+  if (sig.wants_guarantee.test(message)) return "I will be straight with you: no sales, ranking or revenue result can be guaranteed by anyone, and I would not trust a provider who promised one. What can be agreed in writing is the scope, the deliverables, the review rounds and the handover. That is what you are really buying. What outcome matters most to you? I can tell you what the solution can realistically support.";
+  if (sig.partner_consult.test(message)) return "Please do; a decision like this is better made together. I can give you a short plain summary of your goal and the recommended solution to share, or they are welcome to ask the team directly on WhatsApp (+254 746 064 990). Would you like that summary?";
+  if (sig.why_choose.test(message)) return "Three things stand out. The approach is business-first: understand the problem, agree the scope in writing, then build. The work is practical, with live projects you can look at (ILATU and IWDA Connect). And the process is clear, with seven steps and a private client portal to follow progress. Whether we are the right fit depends on your needs, so what matters most to you in a provider?";
+  if (sig.asks_discount.test(message)) return POLICY.discount + " Do you run a startup, or a community or nonprofit project? That tells me whether one could apply.";
+  if (sig.wants_human.test(message)) return "Of course. You can reach the team directly on WhatsApp +254 746 064 990 (https://wa.me/254746064990) or at hillaryk171@gmail.com. If you tell me briefly what you need, I can also prepare an enquiry summary so they have the context.";
+  return null;
+}
+var FAQ = [
+  { re: /\b(?:how (?:does|do) (?:it|this|that|the (?:project|process)|a project|you|things|hillaxx) ?(?:work|start|go)|what(?:'s| is) (?:the|your) (?:process|procedure)|steps? (?:involved|to)|how (?:do|will) (?:we|you) (?:go about|proceed|build))\b/i,
+    a: "We work in seven clear steps: a consultation to understand your goals; requirements (features, users, content, integrations); a written proposal confirming scope and timeline; design and build in practical stages; review and testing with you; launch and handover; and support within the agreed scope. You are involved at each review point, and a project begins only once the scope is agreed." },
+  { re: /\b(?:who owns|ownership|do i own|source (?:code|files)|credentials|handover)\b/i,
+    a: "Ownership, source files, credentials and handover are set out in the written agreement for each project rather than assumed, so it is worth settling them before work starts. The team can confirm how that would work for your project." },
+  { re: /\b(?:revisions?|changes after|amendments?|edits? after|change my mind)\b/i,
+    a: "Review rounds are listed in each website option (for example one round on the one-page website and two on the small business and growth websites) and are recorded in your written agreement. Larger changes after the scope is approved are re-scoped with the team, so it pays to settle the must-haves early." },
+  { re: /\b(?:phases?|in stages|start small|build (?:it )?gradually|add (?:more )?later|step by step)\b/i,
+    a: "Yes. Where the requirements allow it, a project can be split into practical phases with separate deliverables, so you start with the must-haves and add the rest later." },
+  { re: /\b(?:after launch|after (?:it(?:'|’)?s|its|it is) (?:live|done|built|finished)|ongoing support|if (?:it )?breaks|keep (?:it )?updated)\b/i,
+    a: "Support does not have to end at launch. A maintenance plan covers regular health checks, update reviews, backup verification where supported, minor changes and agreed support hours. Hosting and third-party services are separate unless your agreement says otherwise." },
+  { re: /\b(?:client portal|track (?:my )?project|progress updates?)\b/i,
+    a: "Approved clients get a private portal where they can see their own projects, track milestones, read updates and submit reviews. You register, verify your email and wait for approval before project access is enabled. I cannot see any portal data myself." },
+  { re: /\b(?:examples?|portfolio|previous (?:work|projects?)|past (?:work|projects?)|have you (?:built|done|made)|show me (?:your )?work|samples?)\b/i,
+    a: "Two live projects you can look at: the ILATU Welfare & Development Association website (https://ilatu-impact.netlify.app/) and IWDA Connect (https://iwdaconnect.netlify.app/), a web application used for membership and financial management. Joselle Online Store is a fashion storefront concept, not a live store. Client testimonials are not published, so I will not claim any." },
+  { re: /\b(?:founder|who (?:runs|owns|is behind)|hillary|who am i (?:talking|speaking))\b/i,
+    a: "HILLAXX was founded by Hillary Kilonzo, a full-stack developer and digital solutions consultant, with a vision of making practical, professionally built digital solutions accessible to businesses and organisations. I am the website's AI assistant, not Hillary, but I can pass your requirements on." },
+  { re: /\b(?:where (?:are you|is hillaxx)|based in|physical (?:office|location)|international clients?|outside kenya|overseas|work remotely|remote(?:ly)?)\b/i,
+    a: "HILLAXX is based in Kenya and works with clients in Kenya and internationally. International projects are handled remotely, and time zone, meetings and payment arrangements are agreed at the start." },
+  { re: /\b(?:swahili|kiswahili|unaongea|unaweza kuongea|unaelewa kiswahili)\b/i,
+    a: "Ndiyo, ninaweza kuongea Kiswahili na Kiingereza. Niambie biashara yako ni ya aina gani na unataka kufanikisha nini." },
+  { re: /\b(?:difference between|versus|which is better|should i (?:get|choose|build|have) (?:a |an )?(?:website|app|online store|system)|website or (?:an? )?(?:app|online store|system)|app or (?:a )?website)\b/i,
+    a: "A quick way to tell them apart: a website helps people find, trust and contact you. An online store lets them browse and order, and pay if you add checkout. A booking system lets them pick a time. A business system is mainly for your own team to manage records and workflows. An Android app makes sense when users need to install something for repeat tasks. Most businesses start with whichever one fixes their biggest problem." },
+  { re: /\b(?:secure|security|hack(?:ed|ers?)?|protect my data|data safe)\b/i,
+    a: "Security is treated as part of good practice: access control, privacy-conscious design and keeping secret credentials separate from public files. No online service can be guaranteed completely secure, and detailed technical security information is not shared in chat, but the team can discuss your specific needs." },
+  { re: /\b(?:what do you need from me|what should i (?:prepare|bring|provide)|what do i need to (?:bring|provide|prepare)|before we start)\b/i,
+    a: "Mostly: what your business does, who your customers are, the main thing you want to achieve, and any content or branding you already have, such as a logo, photos and text. The free website planning checklist and the online Project Brief help you organise this, but you do not need everything ready; we work out the rest together." },
+  { re: /\b(?:update (?:it|the site|content) myself|edit (?:it|the site) myself|cms\b|admin panel|manage (?:the )?content myself)\b/i,
+    a: "It depends on the option. The Business Growth website lists a CMS where appropriate, and larger systems include administration. For smaller websites a CMS is not listed, so changes would be made by the team, for example within a maintenance plan." },
+  { re: /\b(?:redesign|revamp|improve (?:my|our|the) (?:existing )?(?:web)?site|existing (?:web)?site)\b/i,
+    a: "Yes, improving or redesigning an existing site is something the team can discuss, and the online Project Brief even has an option for it." },
+  { re: /\b(?:mobile[- ]friendly|mobile responsive|works? on (?:phones?|mobile))\b/i,
+    a: "Yes. Responsive design for phones, tablets and computers is part of the work, and the website options are listed as mobile-responsive." },
+  { re: /\b(?:opening hours|business hours|office hours|are you available|when can i (?:call|reach))\b/i,
+    a: "Business hours are not published. WhatsApp (+254 746 064 990) is the quickest way to reach the team, and you can leave a message at any time." },
+  { re: /\b(?:seo|search engine|google ranking|rank on google|digital marketing|social media marketing|online advertising)\b/i,
+    a: "Basic SEO setup is included in the website options, so your site is set up to be found. I do not have verified details of a separate HILLAXX digital marketing service, so the team would need to confirm whether they can support the specific work you have in mind. No ranking or traffic result can be guaranteed." }
+];
+function faqReply(message) {
+  const hit = FAQ.find((f) => f.re.test(message));
+  return hit ? hit.a : null;
+}
+
 var QUICK = {
   howare: ["I'm doing well, thank you for asking! How can I help you today?", "All good here, thanks! What can I help you with?", "Doing great, thanks for asking. What brings you here today?"],
   helpme: ["Of course, I'd be glad to help! What do you need help with?", "Happy to help. Tell me a little about what you're working on.", "Sure thing. Are you thinking about a website, an online store, a booking system, or something else?"],
@@ -476,6 +710,8 @@ async function extractFreeDraft(env, messages, userTexts) {
   return groundDraft(raw, userTexts);
 }
 var SYSTEM_PROMPT = `You are HILLAXX AI, the friendly website assistant for HILLAXX Digital Solutions (Kenya-based; serves clients locally and internationally). Your job: answer visitors' questions, help them choose the right service, and help them send a project enquiry to the team.
+
+${CONSULTANT_CORE}
 
 CONVERSATIONAL SCOPE — HILLAXX DIGITAL BUSINESS CONSULTANT
 - Your primary role is to welcome visitors, understand their business or organisation, clarify the outcome they want, explain verified HILLAXX capabilities and guide suitable project discussions. You are not a pushy sales bot and must understand before recommending or selling.
@@ -608,6 +844,8 @@ function freeSystem(messages) {
   const facts = sections.filter((p) => wanted.some((w) => p.startsWith("## " + w))).map((p) => p.slice(0, 3500)).join("\n").slice(0, 9e3);
   const factsText = priceAsked ? facts : stripPrices(facts);
   return `You are HILLAXX AI, the website assistant and digital-solutions consultant of HILLAXX Digital Solutions (Kenya-based; serves Kenya and international clients). You are an AI, not a human.
+${CONSULTANT_CORE}
+
 Rules:
 - Think about what is being asked, then answer first in friendly, plain language. Follow the Reply length note in SESSION NOTES. Reply in the visitor's language (English or Swahili).
 - HILLAXX facts come only from the PRICE LIST and FACTS below. If something is not there, say you don't have verified information and give WhatsApp +254 746 064 990.
@@ -752,7 +990,7 @@ function approvedAnswer(message) {
 
 // Deterministic, knowledge-backed sales fallback. Used when Workers AI is absent,
 // rate-limited, out of free Neurons, times out, or returns an unusable answer.
-function knowledgeFallback(message, userTexts = []) {
+function knowledgeFallback(message, userTexts = [], assistants = []) {
   const t = String(message || "").toLowerCase().trim();
   const previous = (Array.isArray(userTexts) ? userTexts.slice(0, -1) : []).slice(-6).join(" ").toLowerCase();
   const out = (reply, open_form = false) => ({ reply, open_form });
@@ -767,6 +1005,32 @@ function knowledgeFallback(message, userTexts = []) {
     { slug: "maintenance", re: /\b(maintenance|maintain|support plan|website support|technical support)\b/ }
   ];
   const currentCategory = categories.find(x => x.re.test(t));
+
+  // --- Consultant layer (build 2026-12-09.7): understand, answer, reason, then move the visitor forward ---
+  const brief = customerBrief(userTexts.length ? userTexts : [message]);
+  const stage = consultStage(brief, assistants, message);
+  const lastAssistant = String((assistants || []).slice(-1)[0] || "");
+  const howMuchAsk = /\bhow (?:much|expensive|costly|pricey)\b|\bwhat(?:'s| is| are) (?:the |your )?(?:price|prices|cost|costs|rates?)\b/i.test(message);
+  if (!howMuchAsk && !HILLAXX_PAYMENT_RE.test(t)) {
+    const obj = objectionReply(t, brief, String(message || ""));
+    if (obj) return out(obj, /whatsapp|real person|human/i.test(t));
+  }
+  if (/\b(?:how long|timeline|deadline|turnaround|delivery time|how fast|how soon)\b/.test(t)) {
+    return out("We do not publish fixed delivery times, because the timeline depends on the confirmed scope, how quickly content and access are provided, integrations and the review process. The written proposal confirms the dates for your project. " + nextQuestion(brief, assistants));
+  }
+  if (/\b(?:deposit|upfront|instal?ments?|payment (?:terms|plan|schedule)|50\s?%|pay in parts|pay half)\b/.test(t)) {
+    return out(POLICY.payment + " " + nextQuestion(brief, assistants));
+  }
+  if (/\b(?:prices? (?:are )?(?:final|fixed|negotiable|binding)|(?:final|fixed|binding) (?:price|quote|quotation))\b/.test(t)) {
+    return out("The published prices are starting guides, not a binding quote. The final figure depends on your confirmed requirements, content readiness, integrations and hosting needs, and a written quotation confirms it before you commit. Which service are you looking at?");
+  }
+  if (stage === "close" && !priceIntent) {
+    if (!brief.industry && !brief.service && !brief.goal) return out("Happy to get you started. In a sentence, what would you like to build or fix, and what kind of business is it for? Then I will prepare it for the team to review.");
+    return out(closeReply(brief), true);
+  }
+  if (PHONE_IN.test(message) && String(message).replace(/\D/g, "").length >= 7 && !priceIntent) {
+    return out("Thank you" + (brief.name ? ", " + brief.name : "") + ". I cannot send details from this chat, so please enter them in the enquiry form below, review them, tick the consent box and press Send. You can also message the team directly on WhatsApp (+254 746 064 990).", true);
+  }
   const priorUserTexts = (Array.isArray(userTexts) ? userTexts.slice(0, -1) : []).slice(-6);
   const priorCategory = priorUserTexts.slice().reverse().map(text => categories.find(x => x.re.test(String(text).toLowerCase()))).find(Boolean);
   const category = currentCategory || priorCategory;
@@ -777,18 +1041,19 @@ function knowledgeFallback(message, userTexts = []) {
 
   // Customer payment capability is not a request for HILLAXX prices.
   if (PAYMENT_CAPABILITY_RE.test(t) && !priceIntent) {
-    if (category?.slug === "ecommerce") {
+    const payCat = category?.slug || brief.service || (brief.goal && brief.goal.slug) || (brief.industry && brief.industry.fit);
+    if (payCat === "ecommerce") {
       return out("Yes. The published Online Store Starter includes a shopping cart, order management and one payment-gateway integration. The exact provider and setup would need to be confirmed for your requirements. Are you looking to accept M-Pesa, card payments, or both?");
     }
-    if (category?.slug === "websites") {
+    if (payCat === "websites") {
       return out("Online payment collection can be discussed as an integration. The published website packages do not list a payment gateway as a standard inclusion; M-Pesa integration is listed as an optional add-on. Are you looking to take payments directly on the website, or mainly receive enquiries and orders?");
     }
     return out("Payment collection may be possible depending on the type of platform and payment provider. Which solution are you considering: an online store, a business website, or a custom system?");
   }
 
   const hostingIntent = /\b(hosting|domain|website hosting|web hosting)\b/.test(t);
-  const priorHosting = /\b(hosting|domain|website hosting|web hosting)\b/.test(previous);
-  if (hostingIntent || priceIntent && priorHosting) {
+  const priorHosting = /\b(hosting|domain|website hosting|web hosting)\b/.test(String((userTexts || []).slice(-2, -1)[0] || "").toLowerCase());
+  if (hostingIntent || priceIntent && priorHosting && !category) {
     const detail = "Hosting and domain registration are not included by default; they are identified separately unless your written proposal says they are included.";
     if (priceIntent) return out(detail + " The approved information does not publish a fixed hosting or domain amount; the provider and project scope need to be confirmed in a written quotation. " + CONTACT);
     return out(detail + " The right setup depends on the platform and its needs. Are you planning a new website or asking about an existing one?");
@@ -817,10 +1082,26 @@ function knowledgeFallback(message, userTexts = []) {
     if (items.length) {
       const prices = items.map(x => "• " + x.name + ": " + (asksBoth ? x.price + " | " + x.usd.replace(/^International:\s*/, "") : market === "Kenya" ? x.price : x.usd.replace(/^International:\s*/, ""))).join("\n");
       const label = asksBoth ? "Kenya and international" : market === "Kenya" ? "Kenya" : "international";
-      return out("Here are the published " + label + " guide prices for " + items[0].service.toLowerCase() + ":\n" + prices + "\n\n" + NOTE + " Final pricing depends on the confirmed scope. Would you like help choosing the right option?", true);
+      return out("Here are the published " + label + " guide prices for " + items[0].service.toLowerCase() + ":\n" + prices + "\n\n" + NOTE + " Domain and hosting are separate unless your proposal includes them. Final pricing depends on the confirmed scope, so tell me a little about your business and I will point you to the best fit.", true);
     }
   }
   if (priceIntent && !category) return out("I can share the published guide prices. Which service are you asking about: a website, online store, booking system, custom business system, Android app or maintenance?");
+  if (!priceIntent) {
+    const faq = faqReply(String(message || ""));
+    if (faq) return out(faq + "\n\n" + nextQuestion(brief, assistants));
+    if (/^(?:ok(?:ay)?|alright|all right|got it|i see|fine|cool|great|nice|understood|makes sense|i understand)\W*$/i.test(String(message).trim())) {
+      const glad = "Glad that helps. Would you like to go ahead with an enquiry for the team to review, or is there anything else you would like to clear up first?";
+      return out((brief.industry || brief.service) && !(assistants || []).join(" ").includes(glad) ? glad : nextQuestion(brief, assistants));
+    }
+    const questionLike = /\?\s*$/.test(message) || /^(?:what|how|why|when|where|who|which|can|could|do|does|is|are|will|should)\b/.test(t);
+    const salesContent = INDUSTRIES.some((k) => k.re.test(message)) || !!currentCategory || GOALS.some((g) => g.re.test(message));
+    const answering = userTexts.length >= 2 && !questionLike && String(message).trim().split(/\s+/).length >= 2 && /\?/.test(lastAssistant);
+    if (stage === "recommend" && REC_RE.test(lastAssistant) && !questionLike && !salesContent) return out(refineReply(brief));
+    if (salesContent && !questionLike || answering || salesContent && /\b(?:i need|i want|i would like|i['’]d like|looking for|help me|we need|my business)\b/.test(t)) {
+      if (stage === "recommend") return out(recommendReply(brief, assistants));
+      return out(discoverReply(brief, message, assistants));
+    }
+  }
   if (category && /\b(include|includes|features|package|packages|what do i get|what is included)\b/.test(t)) {
     const items = CATALOGUE.filter(x => x.slug === category.slug);
     if (items.length) return out(items.map(x => x.name + ":\n" + x.features.map(f => "• " + f).join("\n")).join("\n\n") + "\n\nTell me the main outcome you want, and I can help narrow the options.");
@@ -840,7 +1121,11 @@ function knowledgeFallback(message, userTexts = []) {
     return out("That's completely fine. You do not need to know which technology you need yet. We can work that out by understanding your business and what you want to improve. What type of business or organisation do you run?");
   }
   if (/\b(contact|whatsapp|phone|email|talk to|speak to|human|real person)\b/.test(t)) return out(CONTACT);
-  return approvedAnswer(message) || out("I can help you think through the right digital solution. To start with your needs rather than guess at a service, what does your business do, and what would you most like to make easier?");
+  const approved = approvedAnswer(message);
+  if (approved) return approved;
+  const looksLikeQuestion = /\?\s*$/.test(message) || /^(?:what|how|why|when|where|who|which|can|could|do|does|is|are|will|should)\b/.test(t);
+  if (looksLikeQuestion) return out("That one is outside what I can answer reliably from my built-in HILLAXX knowledge right now, and I would rather not guess. I can help with our services, how a project works and which solution would suit your business. " + nextQuestion(brief, assistants));
+  return out(stage === "recommend" ? recommendReply(brief, assistants) : discoverReply(brief, message, assistants));
 }
 
 // src/_lib/notify.js
@@ -1051,11 +1336,15 @@ async function onRequestPost(context) {
         reply = q ? q.reply : "I don't have verified information to answer that reliably. " + CONTACT;
         openForm = q ? q.open_form : true;
         mode = "checked";
-      } else reply = polish(checked.reply) + (ai.stop_reason === "max_tokens" ? "\n\n(This answer was cut short. Reply \"continue\" for the rest.)" : "");
+      } else {
+        const body = polish(checked.reply);
+        const cut = ai.stop_reason === "max_tokens";
+        reply = (cut ? body : addNextStep(body, message, customerBrief(userTexts), prevAssistant, !!draft)) + (cut ? "\n\n(This answer was cut short. Reply \"continue\" for the rest.)" : "");
+      }
     }
   } catch (e) {
     console.error("AI unavailable:", e.message, e.detail || "");
-    const q = knowledgeFallback(message, userTexts);
+    const q = knowledgeFallback(message, userTexts, prevAssistant);
     reply = q.reply;
     openForm = q.open_form;
     mode = "knowledge_fallback";
