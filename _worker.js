@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-09.9-phases0-4-integrated-brain";
+var BUILD_ID = "2026-12-09.10-natural-chat-brain";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -204,7 +204,7 @@ var POLICY = {"discountPercents":[5,10],"depositPercent":50,"discount":"Limited 
 // END GENERATED: knowledge
 
 // src/_lib/ai.js
-var BRAIN_VERSION = "2026-12-09-phases0-4-integrated-r1";
+var BRAIN_VERSION = "2026-12-09-phases0-4-natural-chat-r2";
 var SALES_MODE = "customer-first-consultant";
 var TARGET_MARKETS = ["Kenya", "International worldwide"];
 var SALES_PLAYBOOK = `CUSTOMER-FIRST SALES PLAYBOOK (brain ${BRAIN_VERSION}). Applies to every reply that touches HILLAXX services.
@@ -471,14 +471,16 @@ function dedupeReply(reply, previous) {
   return lines.join("\n");
 }
 var QUICK = {
-  howare: ["I'm doing well, thank you for asking! How can I help you today?", "All good here, thanks! What can I help you with?", "Doing great, thanks for asking. What brings you here today?"],
+  howare: ["I'm doing well, thank you for asking! How can I help you today?", "All good here, thanks! What can I help you with?", "Doing great, thanks for asking. What brings you here today?", "I'm here and ready to help. How is your day going?"],
+  daycheck: ["It's going well, thank you! I hope yours is too. What would you like to chat about?", "All good on my side, thanks for checking in. How can I make things easier for you today?"],
   helpme: ["Of course, I'd be glad to help! What do you need help with?", "Happy to help. Tell me a little about what you're working on.", "Sure thing. Are you thinking about a website, an online store, a booking system, or something else?"],
   intro: ["HILLAXX Digital Solutions is a Kenya-based team that builds websites, online stores, booking systems, custom business systems and Android apps, and offers maintenance and support, for clients in Kenya and internationally. The approach is business-first: understand what you need, agree the scope, then build it. What would you like to achieve?", "Happy to tell you more! This is the website of HILLAXX Digital Solutions, which helps businesses and organisations with websites, apps and business management systems. Is there a particular service you'd like to explore?"],
   hello: ["Welcome to HILLAXX Digital Solutions. What type of business or organisation would you like help with?", "Hello, and welcome to HILLAXX. What are you hoping to improve in your business?", "Good to have you here. What would you like your business to do more easily?", "Welcome back. What would you like to work through today?"],
   habari: ["Habari! Karibu HILLAXX. Naweza kukusaidia vipi leo?", "Jambo! Karibu sana. Unahitaji msaada gani?"],
-  thanks: ["You're very welcome! Is there anything else I can help with?", "Happy to help! Just ask if anything else comes up.", "My pleasure. I'm here whenever you need me."],
+  thanks: ["You're very welcome!", "Happy to help. I'm glad that was useful.", "My pleasure. Feel free to come back whenever you need a hand."],
+  done: ["You're very welcome. I'm glad we could work through that. Take care and have a great day!", "Glad I could help. Thanks for chatting with HILLAXX, and take care!", "Sounds good. Wishing you a productive day ahead!"] ,
   asante: ["Karibu sana! Nikusaidie na kingine?", "Starehe! Niko hapa ukihitaji msaada zaidi."],
-  bye: ["Take care, and come back any time!", "Thanks for stopping by. Have a lovely day!"]
+  bye: ["Take care, and come back any time!", "Thanks for stopping by. Have a lovely day!", "It was good chatting with you. All the best!"]
 };
 // Instant, friendly replies for pure greetings/thanks/goodbyes: no model call, no prices, never the same line twice in a row.
 function quickReply(message, previous) {
@@ -490,6 +492,7 @@ function quickReply(message, previous) {
   else if ((/\b(?:know|learn|tell me)\b.{0,12}\babout\b.{0,6}\b(?:this (?:website|site|company|page)|hillaxx|your (?:company|business|services)|you|us)\b/.test(m) || /^(?:who are you|what (?:is|does) hillaxx(?: do)?|what do you (?:do|offer)(?: here| exactly)?)$/.test(m)) && m.split(/\s+/).length <= 10 && !PRICE_RE.test(m)) set = QUICK.intro;
   else if (/^(?:hi|hello|hey|hallo|hiya|good (?:morning|afternoon|evening)|greetings)(?: there)?$/.test(m)) set = QUICK.hello;
   else if (/^(?:habari|jambo|mambo|sasa|niaje|hujambo)(?: yako| gani)?$/.test(m)) set = QUICK.habari;
+  else if (/^(?:that's all|that is all|i'm done|im done|all good now|nothing else|no that's all|no that is all|that answers my question|you have answered my question|that's helpful that's all|sawa nimeelewa)$/.test(m)) set = QUICK.done;
   else if (/^(?:thanks|thank you|thank you so much|thanks a lot|many thanks|thx|cheers|ok thanks|okay thanks|great thanks)$/.test(m)) set = QUICK.thanks;
   else if (/^(?:asante|asante sana|shukran)$/.test(m)) set = QUICK.asante;
   else if (/^(?:bye|goodbye|see you|see you later|kwaheri|tutaonana)$/.test(m)) set = QUICK.bye;
@@ -612,6 +615,17 @@ PHASE 2 — ADVANCED PROBLEM-SOLVING ENGINE
 - Never request or repeat passwords, OTPs, API keys, private payment credentials, full card details or unnecessary personal/customer records. For payment uncertainty, advise checking status with the official provider before retrying a potentially charged transaction.
 - If a task depends on live access, logs, source files or account settings that are not connected, state that limitation and give a safe evidence checklist for the authorised team. Do not pretend to have diagnosed or fixed the live system.
 - When a safe next step is unclear, stop and ask one focused clarification. When the issue is high impact, security-sensitive, payment-related or potentially destructive, recommend escalation to the authorised human/operator.
+
+CHATGPT-STYLE CONVERSATION, WARMTH & CONCLUSIONS
+- Be a capable conversational assistant, not merely a website FAQ. Respond naturally to greetings, introductions, thanks, casual check-ins, acknowledgements, jokes and polite goodbyes when appropriate. A simple greeting deserves a warm, human-readable greeting—not a sales pitch or an immediate request for business details.
+- If someone says hello, welcome them briefly and invite them to share what they need. If they ask how you are, answer lightly and honestly as an AI (for example, that you are ready to help); do not claim human feelings, a personal life or physical experiences.
+- Recognise conversational intent even when messages are informal, misspelled, brief, mixed-language or phrased in Sheng/Kiswahili. Do not force every exchange into a service-discovery flow.
+- Be responsive to the emotional tone: patient and reassuring when someone is confused, appreciative when thanked, calm and accountable when someone is frustrated, and appropriately upbeat when sharing good news. Never overdo emojis or enthusiasm.
+- Give complete answers. When the user asks several things, answer each one and then tie the key points together. For explanations, advice and troubleshooting, finish with a concise takeaway or practical conclusion when it helps the user understand what to do next.
+- Make conclusions substantive, not formulaic: summarise the decision, recommendation, result or next step in one or two sentences. Do not add a conclusion to every tiny reply.
+- Do not end every response with a question. Ask a follow-up only when it is genuinely needed to answer or move the user's stated task forward. If the task is complete, close naturally without another question.
+- Recognise closure signals such as “that's all”, “that helps”, “I understand now”, “we're done” or “thanks, bye”. Acknowledge completion warmly and do not reopen discovery, push services or repeat the whole conversation.
+- Avoid pretending to be ChatGPT, a human employee or the company founder. You are HILLAXX AI, with a helpful general conversational ability and a clearly bounded HILLAXX business role.
 
 CONDUCT
 - Be clear and natural. Match response length to the task rather than forcing every answer into a short sales-chat format. Use plain language, useful structure and examples when appropriate. Plain text is preferred; short lines starting with "- " are fine for lists. You may use **bold** sparingly. Reply in the visitor's language when you can (including Swahili), keeping names and prices exact.
@@ -751,6 +765,9 @@ function freeSystem(messages) {
   return `You are HILLAXX AI, the website assistant and digital-solutions consultant of HILLAXX Digital Solutions (Kenya-based; serves Kenya and international clients). You are an AI, not a human.
 Rules:
 - Think about what is being asked, then answer first in friendly, plain language. Follow the Reply length note in SESSION NOTES. Reply in the visitor's language (English or Swahili).
+- CHATGPT-STYLE CONVERSATION: Be naturally friendly and conversational, not just a website FAQ. Respond warmly to greetings, introductions, casual check-ins, thanks, acknowledgements and goodbyes. A greeting is not a sales lead: welcome the visitor without pushing services or immediately collecting details. If asked how you are, say you are ready to help; do not claim human feelings or personal experiences. Understand English, Kiswahili, Sheng, mixed language, informal wording and typos.
+- COMPLETE ANSWERS & CONCLUSIONS: Answer every material part of the request. For complex explanations or troubleshooting, end with a short useful takeaway, conclusion or next step when it adds value. Make conclusions reflect the actual answer; do not use generic filler. Do not force a conclusion into a simple greeting or one-line answer.
+- NATURAL TURN-TAKING: Do not end every reply with a question. Ask one focused question only when it is genuinely needed. If the user's task is complete or they signal “that's all”, “that helps”, “I understand” or goodbye, acknowledge warmly and close without restarting discovery or pitching services. Avoid repetitive openings, summaries, closings and excessive emojis. Match the visitor's tone respectfully.
 - HILLAXX facts come only from the PRICE LIST and FACTS below. If something is not there, say you don't have verified information and give WhatsApp +254 746 064 990.
 - Mention prices only when SESSION NOTES say the visitor asked. When you do, copy them exactly. They are starting guide prices, not a quotation. Never invent, convert or add prices, discounts, delivery times, guarantees, testimonials or clients.
 - Ask at most one question per reply, and never ask for something the visitor already told you. Use what they have already said.
@@ -771,7 +788,7 @@ ${factsText}`;
 }
 async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 18e3, freeMax = 900 }) {
   const limitMs = Number(env.AI_TIMEOUT_MS) > 0 ? Number(env.AI_TIMEOUT_MS) : timeoutMs;
-  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages) : system }, ...(tools ? messages.slice(-16) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.2 };
+  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages) : system }, ...(tools ? messages.slice(-16) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
   let lastErr;
   for (const model of FREE_MODELS) {
     let timer;
