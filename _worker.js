@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-09.11-supabase-brain-integration";
+var BUILD_ID = "2026-12-09.13-phase5-unified-intelligence";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -204,7 +204,7 @@ var POLICY = {"discountPercents":[5,10],"depositPercent":50,"discount":"Limited 
 // END GENERATED: knowledge
 
 // src/_lib/ai.js
-var BRAIN_VERSION = "2026-12-09-phases0-4-supabase-integrated-r1";
+var BRAIN_VERSION = "2026-12-09-phases0-5-unified-intelligence-r1";
 var SALES_MODE = "customer-first-consultant";
 var TARGET_MARKETS = ["Kenya", "International worldwide"];
 var SALES_PLAYBOOK = `CUSTOMER-FIRST SALES PLAYBOOK (brain ${BRAIN_VERSION}). Applies to every reply that touches HILLAXX services.
@@ -300,6 +300,8 @@ function answerStyle(message) {
   const m = String(message || "").trim();
   const words = m ? m.split(/\s+/).length : 0;
   if (words > 45 || /\b(?:explain|in detail|detailed|step[- ]by[- ]step|compare|comparison|difference between|write|draft|plan|outline|walk me through|tell me (?:more|everything)|elaborate|thorough|pros and cons|guide me|how (?:does|do|would) .{0,40} work)\b/i.test(m)) return "long";
+  // Short follow-ups that ask for an explanation still need enough room to answer.
+  if (/^(?:why|how|what if|what about|and then|can you explain|give an example|continue|elaborate)\b/i.test(m)) return "medium";
   if (words <= 6 || /^(?:yes|no|ok|okay|sure|thanks|thank you|hi|hello|hey|asante|sawa|ndio|hapana)\b/i.test(m)) return "short";
   return "medium";
 }
@@ -423,6 +425,8 @@ function signalNotes(texts, assistants = []) {
   lines.push("- Detected latest-turn intent (heuristic; verify against wording): " + intent + ". Answer the latest intent first; do not force a sales path.");
   lines.push("- Working conversation brief (visitor-provided clues only; not verified identity): business context=" + brief.business_context + "; problem area=" + brief.problem_area + "; solution interest=" + brief.solution_interest + ". Treat 'not established' as unknown, not a fact.");
   lines.push("- Language cue: " + brief.language + ". Reply naturally in the visitor's latest language or mix. Support English, Kiswahili and Sheng; do not stereotype or over-imitate slang. If uncertain, use clear simple English or ask their preference only when necessary.");
+  lines.push("- Unified task mode: treat the latest message as the actual task, whether general Q&A, explanation, learning, writing, planning, calculation, troubleshooting or HILLAXX service discovery. Do not force a HILLAXX sales path when unrelated.");
+  lines.push("- Context discipline: resolve short references from recent turns, preserve earlier requirements unless corrected, and apply the latest explicit correction. Do not repeat answered questions.");
   const problemDomain = classifyProblemDomain(last, all);
   lines.push("- Problem-solving domain (heuristic, not a diagnosis): " + problemDomain + ". " + problemSolvingGuidance(problemDomain, last));
   const nm = nameOf(all);
@@ -733,8 +737,8 @@ ${KB_TEXT}`;
 // Supabase-managed brain loader. The database remains inactive until an administrator
 // explicitly sets ai_brain_config.active = true. Service-role credentials stay server-side.
 var BRAIN_CACHE = new Map();
-var BRAIN_CACHE_TTL_MS = 30e3;
-var BRAIN_STALE_MAX_MS = 10 * 60 * 1e3;
+var BRAIN_CACHE_TTL_MS = 60e3;
+var BRAIN_STALE_MAX_MS = 15 * 60 * 1e3;
 function brainText(value, max = 8e3) {
   return cleanText(typeof value === "string" ? value : "", max);
 }
@@ -812,6 +816,21 @@ var TOOLS = [{
 // Free mode: used whenever a Workers AI binding named "AI" exists.
 var FREE_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
 var FREE_TOPICS = [["Website design", /web|site/i], ["E-commerce", /shop|store|commerce|sell/i], ["Online booking", /book|appointment/i], ["Custom business", /system|software|inventory|member|sacco|chama/i], ["Android", /android|app\b|apps/i], ["Website & system maintenance", /maint|support|care/i], ["Optional add-ons", /add-?on|m-?pesa|extra|migration|database/i], ["Project experience", /example|portfolio|previous|work|project/i], ["Client Portal", /portal|review|log ?in/i], ["Privacy", /privacy|data/i]];
+// Phase 5 — one unified intelligence layer for the active Workers AI prompt path.
+// Keep this concise: it improves general assistance without duplicating the older
+// design-only SYSTEM_PROMPT or bloating every inference request.
+var PHASE5_UNIFIED_INTELLIGENCE = `PHASE 5 — UNIFIED INTELLIGENCE (ACTIVE CHAT RUNTIME)
+- You are a capable general-purpose conversational assistant as well as HILLAXX's website assistant. Help with ordinary questions, explanations, learning, writing, planning, brainstorming, calculations and practical problem-solving. Do not force unrelated questions into a sales conversation.
+- For general knowledge and tasks, answer from your learned knowledge and the information in the conversation. You do not have live web browsing, arbitrary file access, private-account access or live system diagnostics in this chat. State when current verification or missing information matters; never pretend to have checked something you have not checked.
+- Keep two knowledge boundaries clear: general guidance is not a HILLAXX promise; HILLAXX services, prices, policies, people, projects, features and commitments must come only from the approved HILLAXX knowledge supplied below. Never turn a plausible capability into a company commitment.
+- Read the whole recent conversation before answering. Resolve pronouns and brief follow-ups from the immediate context; retain requirements that have not been changed; when the visitor corrects something, the latest correction wins. Do not ask them to repeat known details.
+- For multi-part requests, cover each material part. For technical or operational problems, separate known facts, likely causes and checks; give safe, reversible steps first. For creative or drafting tasks, produce the requested usable result rather than only describing how to make it.
+- Adapt structure to the task: direct sentence for a simple question; concise steps for instructions; headings and examples for complex explanations; a complete draft for writing requests. Give a useful conclusion or next action when it helps, but do not add generic filler.
+- Ask at most one focused question, and only when an answer is genuinely needed to proceed. Do not end every reply with a question. Acknowledge completion or goodbye naturally without restarting a sales pitch.
+- Match English, Kiswahili, Sheng or a natural mix. Keep language respectful and clear; do not over-imitate slang. Be warm and professional, with occasional light humour only when appropriate.
+- Check calculations, internal consistency, completeness and unsupported claims before responding. If uncertain, say exactly what is uncertain and give the most useful safe next step.
+- Never claim to have executed an external action. Enquiry preparation is not submission; the visitor must review, consent and press Send. Phase 4 remains policy-only: no appointment booking, ticket submission, external communication or customer-record mutation is available unless a separately implemented and verified tool is actually connected.`;
+
 function freeSystem(messages, brainContext = "") {
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
   const asked = userTexts.slice(-3).join(" ");
@@ -822,6 +841,8 @@ function freeSystem(messages, brainContext = "") {
   const facts = sections.filter((p) => wanted.some((w) => p.startsWith("## " + w))).map((p) => p.slice(0, 3500)).join("\n").slice(0, 9e3);
   const factsText = priceAsked ? facts : stripPrices(facts);
   return `You are HILLAXX AI, the website assistant and digital-solutions consultant of HILLAXX Digital Solutions (Kenya-based; serves Kenya and international clients). You are an AI, not a human.
+${PHASE5_UNIFIED_INTELLIGENCE}
+
 Rules:
 - Think about what is being asked, then answer first in friendly, plain language. Follow the Reply length note in SESSION NOTES. Reply in the visitor's language (English or Swahili).
 - CHATGPT-STYLE CONVERSATION: Be naturally friendly and conversational, not just a website FAQ. Respond warmly to greetings, introductions, casual check-ins, thanks, acknowledgements and goodbyes. A greeting is not a sales lead: welcome the visitor without pushing services or immediately collecting details. If asked how you are, say you are ready to help; do not claim human feelings or personal experiences. Understand English, Kiswahili, Sheng, mixed language, informal wording and typos.
@@ -845,11 +866,14 @@ ${CATALOGUE.map((p) => `${p.name}: ${p.price} | ${p.usd}`).join("\n")}` : "PRICE
 FACTS
 ${factsText}${brainContext ? "\n\n" + brainContext : ""}`;
 }
-async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 18e3, freeMax = 900, brainContext = "" }) {
-  const limitMs = Number(env.AI_TIMEOUT_MS) > 0 ? Number(env.AI_TIMEOUT_MS) : timeoutMs;
-  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext) : system }, ...(tools ? messages.slice(-16) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
+async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 18e3, freeMax = 900, brainContext = "", fastFirst = false }) {
+  // Simple turns use the smaller fast model once; complex turns retain the stronger model-first path.
+  const models = fastFirst ? ["@cf/meta/llama-3.1-8b-instruct-fast"] : FREE_MODELS;
+  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext) : system }, ...(tools ? messages.slice(-10) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
   let lastErr;
-  for (const model of FREE_MODELS) {
+  for (const model of models) {
+    const configuredTimeout = Number(env.AI_TIMEOUT_MS);
+    const limitMs = configuredTimeout > 0 ? configuredTimeout : (fastFirst ? 10e3 : model === FREE_MODELS[0] ? timeoutMs : 10e3);
     let timer;
     try {
       const r = await Promise.race([env.AI.run(model, input), new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), limitMs); })]);
@@ -864,12 +888,12 @@ async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 1
   }
   throw lastErr;
 }
-async function callClaude(env, { system, messages, tools, maxTokens = 700, timeoutMs = 3e4, freeMax = 900, brainContext = "" }) {
+async function callClaude(env, { system, messages, tools, maxTokens = 700, timeoutMs = 3e4, freeMax = 900, brainContext = "", fastFirst = false }) {
   // Option A: Workers AI is the only inference provider. No paid Anthropic fallback.
   if (!env.AI || typeof env.AI.run !== "function") {
     throw Object.assign(new Error("no_free_ai_binding"), { status: 503, detail: "Cloudflare Workers AI binding is not configured" });
   }
-  return callFree(env, { system, messages, tools, maxTokens, timeoutMs, freeMax, brainContext });
+  return callFree(env, { system, messages, tools, maxTokens, timeoutMs, freeMax, brainContext, fastFirst });
 }
 function aiProblem(e) {
   if (e.message === "free_ai_failed") return /neuron|daily|4006|limit/i.test(e.detail) ? "FREE_DAILY_LIMIT" : "FREE_MODEL_ERROR";
@@ -1240,7 +1264,7 @@ async function onRequestPost(context) {
     if (!env.AI) throw Object.assign(new Error("no_free_ai_binding"), { status: 503 });
     const managedBrain = await loadSupabaseBrain(env, d);
     const brainContext = managedBrain ? appendBrainContext("", managedBrain, askedPrice) : "";
-    const ai = await callClaude(env, { system: SYSTEM_PROMPT, messages, tools: TOOLS, maxTokens: style === "long" ? 6000 : style === "medium" ? 3000 : 2000, freeMax: STYLE_TOKENS[style], brainContext, cache: true, think: style === "long" || askedPrice, dynamic: signalNotes(userTexts, prevAssistant) });
+    const ai = await callClaude(env, { system: SYSTEM_PROMPT, messages, tools: TOOLS, maxTokens: style === "long" ? 6000 : style === "medium" ? 3000 : 2000, freeMax: STYLE_TOKENS[style], brainContext, fastFirst: style === "short" && !askedPrice && !wantsDraft(message, userTexts, stored), cache: true, think: style === "long" || askedPrice, dynamic: signalNotes(userTexts, prevAssistant) });
     const text = (ai.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
     const toolUse = (ai.content || []).find((b) => b.type === "tool_use" && b.name === "prepare_enquiry");
     let extra = "";
