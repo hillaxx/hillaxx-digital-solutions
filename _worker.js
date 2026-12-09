@@ -202,13 +202,14 @@ var POLICY = {"discountPercents":[5,10],"depositPercent":50,"discount":"Limited 
 // END GENERATED: knowledge
 
 // src/_lib/ai.js
-var BRAIN_VERSION = "2026-12-09-level3-r3";
+var BRAIN_VERSION = "2026-12-09-level3-r4";
 var SALES_MODE = "level-3-advanced";
 var TARGET_MARKETS = ["Kenya", "International worldwide"];
 var SALES_PLAYBOOK = `LEVEL 3 SALES PLAYBOOK (brain ${BRAIN_VERSION}). Applies to every reply that touches HILLAXX services.
 VOICE AND FRIENDLINESS
 - Be warm, welcoming and natural, like a helpful Kenyan digital consultant who enjoys helping. Plain words, contractions, short sentences. Acknowledge the visitor's situation or feeling first when relevant (stress, confusion, excitement), then help. Use their name now and then if they told you (not in every message). Light touches such as "Great question" or "Happy to help" are fine but vary them; never open two replies the same way. At most one emoji, and rarely. No lecturing, no jargon, no pressure.
 - Match the length to the question (see the Reply length note in SESSION NOTES): a simple question gets a short, friendly answer; a request to explain, compare, plan or write gets a complete, well-organised one. Never pad.
+- Always answer the visitor's LATEST message. Earlier messages are context only: never answer an earlier question again, and never open with small talk (like how you are doing) once it has been said.
 - Never repeat yourself. Do not restate anything you already told the visitor earlier in this chat, and do not reuse earlier openings or closing questions. If they ask the same thing again, give a one-line reminder and add something new or ask what part they want to go deeper on.
 PRICE DISCIPLINE
 - Do not mention prices, costs, package prices, discounts, deposits or payment terms unless the visitor asked about them in this or their previous message, or raised a price or budget concern. Recommend by fit and benefit only, and say nothing about money otherwise.
@@ -316,6 +317,7 @@ function signalNotes(texts, assistants = []) {
     "SESSION NOTES (computed only from the visitor's own messages in this chat, not stored; may be wrong, use judgement):",
     "- Market cue: " + s.market + (s.market === "unknown" ? " (ask where they are based only if a price or recommendation depends on it)" : ""),
     "- Contact details already given in this chat: phone/WhatsApp " + (s.hasPhone ? "yes" : "no") + ", email " + (s.hasEmail ? "yes" : "no") + " (never ask again for what is already yes)",
+    "- Answer ONLY the visitor's latest message: \"" + last.replace(/\s+/g, " ").slice(0, 160) + "\". Earlier messages are background only; never answer an earlier question again.",
     "- Reply length: " + STYLE_NOTES[answerStyle(last)],
     "- Price policy this turn: " + (wantsPrice(all) ? "the visitor has asked about price or cost, so you may quote the published price exactly, following the market rules." : "the visitor has NOT asked about price. Do NOT mention any price, cost, package price, discount, deposit or payment terms. Recommend by fit and benefit only.")
   ];
@@ -361,10 +363,13 @@ function dedupeReply(reply, previous) {
     return true;
   }).join(" ")).filter(Boolean);
   if (!dropped) return reply;
-  if (!lines.length) return "In short: " + sentencesOf(reply)[0];
+  if (!lines.length) return "As I mentioned above, " + sentencesOf(reply)[0].replace(/^(It|This|That|The|We|You|They|There|These|Those|A|An)\b/, (c) => c.toLowerCase()) + " Is there a part you'd like me to explain differently?";
   return lines.join("\n");
 }
 var QUICK = {
+  howare: ["I'm doing well, thank you for asking! How can I help you today?", "All good here, thanks! What can I help you with?", "Doing great, thanks for asking. What brings you here today?"],
+  helpme: ["Of course, I'd be glad to help! What do you need help with?", "Happy to help. Tell me a little about what you're working on.", "Sure thing. Are you thinking about a website, an online store, a booking system, or something else?"],
+  intro: ["HILLAXX Digital Solutions is a Kenya-based team that builds websites, online stores, booking systems, custom business systems and Android apps, and offers maintenance and support, for clients in Kenya and internationally. The approach is business-first: understand what you need, agree the scope, then build it. What would you like to achieve?", "Happy to tell you more! This is the website of HILLAXX Digital Solutions, which helps businesses and organisations with websites, apps and business management systems. Is there a particular service you'd like to explore?"],
   hello: ["Hello, and welcome! What can I help you with today?", "Hi there, good to see you! What would you like to explore?", "Hey, happy you stopped by. How can I help?", "Hello again! What can I do for you?"],
   habari: ["Habari! Karibu HILLAXX. Naweza kukusaidia vipi leo?", "Jambo! Karibu sana. Unahitaji msaada gani?"],
   thanks: ["You're very welcome! Is there anything else I can help with?", "Happy to help! Just ask if anything else comes up.", "My pleasure. I'm here whenever you need me."],
@@ -374,9 +379,12 @@ var QUICK = {
 // Instant, friendly replies for pure greetings/thanks/goodbyes: no model call, no prices, never the same line twice in a row.
 function quickReply(message, previous) {
   const m = String(message || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "");
-  if (!m || m.split(/\s+/).length > 4) return null;
+  if (!m || m.split(/\s+/).length > 14) return null;
   let set = null;
-  if (/^(?:hi|hello|hey|hallo|hiya|good (?:morning|afternoon|evening)|greetings)(?: there)?$/.test(m)) set = QUICK.hello;
+  if (/^(?:how are you|how are you doing|how are you today|how r u|how['’]?s it going|how are things|how do you do|uko aje|u good|you good)$/.test(m)) set = QUICK.howare;
+  else if (/^(?:i need (?:your |some )?help|need help|help|help me|can you help(?: me)?|please help(?: me)?|naomba msaada|nisaidie|naomba usaidizi)$/.test(m)) set = QUICK.helpme;
+  else if ((/\b(?:know|learn|tell me)\b.{0,12}\babout\b.{0,6}\b(?:this (?:website|site|company|page)|hillaxx|your (?:company|business|services)|you|us)\b/.test(m) || /^(?:who are you|what (?:is|does) hillaxx(?: do)?|what do you (?:do|offer)(?: here| exactly)?)$/.test(m)) && m.split(/\s+/).length <= 10 && !PRICE_RE.test(m)) set = QUICK.intro;
+  else if (/^(?:hi|hello|hey|hallo|hiya|good (?:morning|afternoon|evening)|greetings)(?: there)?$/.test(m)) set = QUICK.hello;
   else if (/^(?:habari|jambo|mambo|sasa|niaje|hujambo)(?: yako| gani)?$/.test(m)) set = QUICK.habari;
   else if (/^(?:thanks|thank you|thank you so much|thanks a lot|many thanks|thx|cheers|ok thanks|okay thanks|great thanks)$/.test(m)) set = QUICK.thanks;
   else if (/^(?:asante|asante sana|shukran)$/.test(m)) set = QUICK.asante;
@@ -386,6 +394,20 @@ function quickReply(message, previous) {
   const start = (previous || []).length % set.length;
   for (let i = 0; i < set.length; i++) { const c = set[(start + i) % set.length]; if (!used.has(c)) return c; }
   return set[start];
+}
+
+var SMALLTALK_OPENER = /^(?:i['’]?m|i am)\s+(?:doing\s+)?(?:well|good|great|fine|okay|ok)\b|^(?:thanks|thank you) for asking\b/i;
+var HOWARE_RE = /\bhow (?:are|r) (?:you|u)\b|\bhow['’]?s it going\b|\bhow do you do\b|\buko aje\b/i;
+// A small model can carry an earlier answer's opener into a new reply; drop it when it is stale small-talk or a repeated opener.
+function dropRepeatedOpener(reply, previous, message, onlyStale = false) {
+  const sents = sentencesOf(reply);
+  if (sents.length < 2) return reply;
+  const stale = SMALLTALK_OPENER.test(sents[0]) && !HOWARE_RE.test(String(message || ""));
+  const t0 = toks(sents[0]);
+  const repeated = t0.size >= 3 && (previous || []).map((x) => sentencesOf(x)[0]).filter(Boolean).some((f) => overlaps(t0, toks(f)) >= 0.6);
+  if (!stale && (onlyStale || !repeated)) return reply;
+  const at = reply.indexOf(sents[0]);
+  return (reply.slice(0, at) + reply.slice(at + sents[0].length)).trim();
 }
 var DRAFT_NOTE = 'I have prepared your enquiry summary below. Please review it, tick the consent box and press "Send enquiry" when you are happy with it. Nothing is sent until you do.';
 var ENQUIRY_INTENT = /\b(quote|quotation|enquir\w*|inquir\w*|get started|start (?:the |my |a |our )?(?:project|website|store|app|system)|hire (?:you|hillaxx)|go ahead|proceed|sign me up|contact me|call me|whatsapp me|send (?:it|my details|the enquiry|this)|i(?:['’]m| am) ready|let['’]s (?:do it|start|go)|nianze|tuanze)\b/i;
@@ -917,7 +939,11 @@ async function onRequestPost(context) {
   const style = answerStyle(message), askedPrice = wantsPrice(userTexts), quick = quickReply(message, prevAssistant);
   const polish = (r) => {
     if (!askedPrice) r = stripUnaskedPrices(r);
-    if (!draft) r = dedupeReply(r, prevAssistant);
+    if (!draft) {
+      r = dropRepeatedOpener(r, prevAssistant, message, true);
+      r = dedupeReply(r, prevAssistant);
+      if (!r.startsWith("As I mentioned above,")) r = dropRepeatedOpener(r, prevAssistant, message);
+    }
     return r;
   };
   if (quick) {
