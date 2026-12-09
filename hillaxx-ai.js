@@ -9,14 +9,14 @@
   var WA_NUMBER = '254746064990', WA_DISPLAY = '+254 746 064 990', MAIL = 'hillaryk171@gmail.com';
   var IDLE_MS = 10 * 60 * 1000;
   var QUESTIONS = [
-    'Tell me about your business', 'I need a business website', 'I want to sell online',
-    'I need a booking system', 'I need to manage business operations',
-    'I am not sure what solution I need', 'I need an Android app',
-    'I want to improve an existing website', 'I would like to speak to a consultant'
+    'Explain something to me', 'Help me write or improve something', 'Help me plan an idea',
+    'I have a business challenge', 'I need help with technology', 'How much does a website cost?',
+    'Compare two options for me', 'Help me learn a new skill', 'I want to sell online',
+    'Can you recommend a solution for my business?', 'I want a project quotation', 'How does M-Pesa integration work?'
   ];
   var VISIBLE_Q = 6;
   var SERVICES = ['Website design & development', 'E-commerce / online store', 'Booking & appointment system', 'Custom business system', 'Android app', 'Maintenance & support', 'Not sure yet: please advise'];
-  var WELCOME = 'Welcome to HILLAXX Digital Solutions. We help businesses build practical digital solutions that support growth and improve operations. Before suggesting anything, I would like to understand what you do and what you are trying to achieve. What type of business or organisation do you run?';
+  var WELCOME = 'Hi! I’m HILLAXX AI. You can ask me questions, explore ideas, learn something, get help with a task or discuss a business or technology challenge. What would you like to work on?';
 
   var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
@@ -105,7 +105,7 @@
     '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
     '<div class="f"><div class="fr"><textarea rows="1" maxlength="2000" placeholder="Ask me anything…" aria-label="Your message"></textarea>' +
     '<button class="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>' +
-    '<div class="note"><a href="/privacy-premium" target="_blank" rel="noopener">Privacy notice</a><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
+    '<div class="note"><span>AI can make mistakes. Chats may be reviewed by Hillaxx.</span><button type="button" data-a="form">Send an enquiry</button><a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>';
 
   root.appendChild(launcher); root.appendChild(panel);
   var log = panel.querySelector('.m'), input = panel.querySelector('textarea'), sendBtn = panel.querySelector('.send');
@@ -114,7 +114,7 @@
   function scroll() { log.scrollTop = log.scrollHeight; }
   function bubble(role, text, persist) {
     var b = h('div', 'b ' + (role === 'user' ? 'u' : role === 'error' ? 'e' : 'a')); b.innerHTML = fmt(text); log.appendChild(b); scroll();
-    if (persist) { msgs.push({ r: role, t: text }); msgs = msgs.slice(-100); store.set('hxai_msgs', JSON.stringify(msgs)); }
+    if (persist) { msgs.push({ r: role, t: text }); msgs = msgs.slice(-60); store.set('hxai_msgs', JSON.stringify(msgs)); }
     return b;
   }
   function chips() {
@@ -126,9 +126,7 @@
     c.appendChild(more); log.appendChild(c); scroll();
   }
   function addServiceCard(userText, reply) {
-    var text = String(userText || '').toLowerCase();
-    var serviceIntent = /\b(i need|i want|looking for|help me choose|can you (?:build|make|develop|design)|do you offer|does hillaxx|your services|quote|quotation|package|improve my|update my|maintain my|build me|create me)\b/.test(text);
-    if (!serviceIntent) return;
+    var text = (String(userText || '') + ' ' + String(reply || '')).toLowerCase();
     var item = null;
     if (/android app|mobile app|\bandroid\b/.test(text)) item = ['Android apps', 'Explore app development', '/android'];
     else if (/online store|e-?commerce|checkout|sell online|product catalogue/.test(text)) item = ['Online stores', 'Explore online store packages', '/ecommerce'];
@@ -136,23 +134,20 @@
     else if (/business system|inventory|stock management|business management|records system/.test(text)) item = ['Business systems', 'Explore business systems', '/business-systems'];
     else if (/website|web site|business site|landing page|portfolio website/.test(text)) item = ['Websites', 'Explore website packages', '/websites'];
     else if (/maintenance|support plan|website updates/.test(text)) item = ['Maintenance & support', 'Explore support plans', '/maintenance'];
-    if (!item || /\?\s*$/.test(String(reply || '').trim()) && !/(recommend|best fit|suitable option|published options|package)/i.test(reply) || log.querySelector('.service-link[data-service="' + item[0] + '"]')) return;
+    if (!item || log.querySelector('.service-link[data-service="' + item[0] + '"]')) return;
     var card = h('div', 'service-link'); card.setAttribute('data-service', item[0]);
     card.innerHTML = '<strong>' + esc(item[0]) + '</strong><a href="' + item[2] + '" target="_blank" rel="noopener">' + esc(item[1]) + ' →</a>';
     card.querySelector('a').addEventListener('click', function () { track('ai_service_page_opened', { service: item[0] }); });
     log.appendChild(card); scroll();
   }
   function nextStepChips(userText, reply) {
-    var t = String(userText || '').toLowerCase();
+    var t = (String(userText || '') + ' ' + String(reply || '')).toLowerCase();
     var choices = [];
-    var askedPrice = /\b(price|prices|pricing|cost|costs|how much|budget|package|packages|quotation|quote|fees?|deposit|instalments?|discount|ksh|kes|usd|gharama)\b|\b(?:how|when|where) do i pay\b|\bcan i pay\b|\bpay (?:you|hillaxx)\b|\bpayment terms\b/.test(t);
-    var paymentFeature = /\b(accept|take|receive|collect|process|support|enable)\b.{0,45}\b(payments?|m-?pesa|cards?|checkout|payment gateway)\b|\bpayment gateway\b/.test(t);
-    var serviceInterest = /\b(website|web site|online store|e-?commerce|booking|appointment|android|app|business system|inventory|maintenance|support|digital marketing|social media marketing)\b/.test(t);
-    if (askedPrice) choices = ['Compare suitable options', 'What is included?', 'Discuss my requirements'];
-    else if (paymentFeature) choices = ['M-Pesa integration', 'Card payment options', 'How would checkout work?'];
-    else if (serviceInterest) choices = ['Tell you about my business', 'Explain my main challenge', 'Discuss the features I need'];
-    else return;
-    if (log.querySelector('.chips')) return;
+    if (/price|cost|package|ksh|\$/.test(t)) choices = ['Compare packages', 'What is included?', 'Request a quotation'];
+    else if (/website|online store|e-commerce|booking|android|business system/.test(t)) choices = ['Show me examples', 'How does the process work?', 'Get a quotation'];
+    else if (/budget|afford|expensive|cheap/.test(t)) choices = ['Show an affordable option', 'What can I start with?'];
+    else if (/mpesa|payment|pay/.test(t)) choices = ['Explain the payment process', 'I want to get started'];
+    if (!choices.length || log.querySelector('.chips')) return;
     var c = h('div', 'chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Suggested next steps');
     choices.forEach(function (q) { var b = h('button', '', esc(q)); b.type = 'button'; b.onclick = function () { c.remove(); send(q); }; c.appendChild(b); });
     log.appendChild(c); scroll();
@@ -188,7 +183,7 @@
     text = (text || '').trim(); if (!text || busy) return;
     input.value = ''; autosize(); var c = log.querySelector('.chips'); if (c) c.remove();
     lastUserText = text; if (!isRetry) lastId = uuid(); var mine = gen, id = lastId;
-    var recent = msgs.filter(function (m) { return m.r === 'user' || m.r === 'assistant'; }).slice(-12).map(function (m) { return { role: m.r, content: m.t.slice(0, 2000) }; });
+    var recent = msgs.filter(function (m) { return m.r === 'user'; }).slice(-6).map(function (m) { return m.t.slice(0, 500); });
     if (!isRetry) bubble('user', text, true);
     setBusy(true); typing(true); closedSent = false; clearTimeout(idleTimer); track('ai_message_sent');
     post('/api/chat', { session_id: sessionId, message: text, page: location.pathname, message_id: id, recent: recent }, 60000).then(function (res) {
@@ -205,7 +200,7 @@
         if (res.data.enquiry_draft) enquiryCard(res.data.enquiry_draft);
         else if (res.data.open_form) actionButton('Open enquiry form', openForm);
       } else if (res.status === 429) {
-        bubble('error', 'You are sending messages very quickly. Please wait a moment and try again.', false);
+        bubble('error', res.data && res.data.error === 'conversation_limit' ? 'This conversation has reached its length limit. Tap the refresh icon above to start a new one, or contact the team directly.' : 'You are sending messages very quickly. Please wait a moment and try again.', false);
       } else {
         connectionProblem();
       }
