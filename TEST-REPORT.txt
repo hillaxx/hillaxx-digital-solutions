@@ -1,0 +1,48 @@
+HILLAXX AI — UNRESTRICTED CAPACITY TEST REPORT
+Build: 2026-12-09.2
+
+PASS — JavaScript syntax
+- node --check _worker.js
+- node --check hillaxx-ai.js
+
+PASS — Cloudflare routing configuration
+- _routes.json parses as JSON.
+- Existing /api/* route remains unchanged.
+
+PASS — Homepage integration
+- index.html loads /hillaxx-ai.js?v=20261209-2.
+- Existing website assets and conversion.js reference retained.
+
+PASS — Fixed conversation cutoff removed
+- MAX_USER_MESSAGES constant removed.
+- conversation_limit rejection removed from /api/chat.
+- Frontend no longer displays a forced new-conversation message for a message-count limit.
+
+PASS — Local Worker runtime test
+- Sent 65 visitor messages in one session with the same session_id.
+- All 65 requests returned HTTP 200 and a reply.
+- No conversation_limit response occurred.
+- API response header and JSON build marker both reported 2026-12-09.2.
+- Test used the local Worker with Supabase disabled and unique test IPs to avoid triggering
+  the intentionally retained per-IP rate limiter.
+
+PASS — Fallback history role mapping
+- Browser now sends both user and assistant messages in the recent-history payload.
+- Worker accepts role-preserving objects and safely supports legacy string entries.
+
+RETAINED LIMITS / SAFEGUARDS (NOT REMOVED)
+- 30 chat requests per IP per 10 minutes.
+- 1,000 chat requests website-wide per hour.
+- 5 enquiry submissions per IP per hour.
+- 2,000 characters per visitor message.
+- AI context window: latest 24 messages.
+- Saved Supabase transcript and browser recovery cache: latest 100 message records/bubbles.
+These are rate, payload, context and rolling-retention controls; they do not terminate a chat
+based on its total number of messages.
+
+NOT TESTED — LIVE PRODUCTION
+- No deployment was made to the user's Cloudflare account.
+- Live Supabase persistence, live AI-provider quota, email delivery, enquiry writes,
+  Cloudflare production limits, browser cache and device behaviour still require verification
+  after GitHub deployment.
+- No production database writes or test enquiries were made.

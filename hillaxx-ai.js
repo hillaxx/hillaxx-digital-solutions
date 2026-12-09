@@ -114,7 +114,7 @@
   function scroll() { log.scrollTop = log.scrollHeight; }
   function bubble(role, text, persist) {
     var b = h('div', 'b ' + (role === 'user' ? 'u' : role === 'error' ? 'e' : 'a')); b.innerHTML = fmt(text); log.appendChild(b); scroll();
-    if (persist) { msgs.push({ r: role, t: text }); msgs = msgs.slice(-60); store.set('hxai_msgs', JSON.stringify(msgs)); }
+    if (persist) { msgs.push({ r: role, t: text }); msgs = msgs.slice(-100); store.set('hxai_msgs', JSON.stringify(msgs)); }
     return b;
   }
   function chips() {
@@ -183,11 +183,7 @@
     text = (text || '').trim(); if (!text || busy) return;
     input.value = ''; autosize(); var c = log.querySelector('.chips'); if (c) c.remove();
     lastUserText = text; if (!isRetry) lastId = uuid(); var mine = gen, id = lastId;
-    // Send a compact, role-preserving transcript so the Worker can maintain
-    // context even when Supabase history is temporarily unavailable.
-    var recent = msgs.slice(-12).map(function (m) {
-      return { role: m.r === 'user' ? 'user' : 'assistant', content: String(m.t || '').slice(0, 1200) };
-    });
+    var recent = msgs.slice(-12).map(function (m) { return { role: m.r === 'assistant' ? 'assistant' : 'user', content: String(m.t || '').slice(0, 500) }; });
     if (!isRetry) bubble('user', text, true);
     setBusy(true); typing(true); closedSent = false; clearTimeout(idleTimer); track('ai_message_sent');
     post('/api/chat', { session_id: sessionId, message: text, page: location.pathname, message_id: id, recent: recent }, 60000).then(function (res) {
@@ -204,7 +200,7 @@
         if (res.data.enquiry_draft) enquiryCard(res.data.enquiry_draft);
         else if (res.data.open_form) actionButton('Open enquiry form', openForm);
       } else if (res.status === 429) {
-        bubble('error', res.data && res.data.error === 'conversation_limit' ? 'This conversation has reached its length limit. Tap the refresh icon above to start a new one, or contact the team directly.' : 'You are sending messages very quickly. Please wait a moment and try again.', false);
+        bubble('error', 'You are sending messages very quickly. Please wait a moment and try again.', false);
       } else {
         connectionProblem();
       }

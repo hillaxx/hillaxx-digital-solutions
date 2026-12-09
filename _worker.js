@@ -11,10 +11,10 @@ __export(chat_exports, {
 });
 
 // src/_lib/core.js
+var BUILD_ID = "2026-12-09.2";
 var DEFAULT_SUPABASE_URL = "https://vzaltymgmkqhrtiyicjz.supabase.co";
 var OWNER_DEFAULT = "hillaryk171@gmail.com";
 var WHATSAPP = "+254 746 064 990";
-var HILLAXX_AI_BUILD = "2026-12-09.1";
 function json(obj, status = 200, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
@@ -22,7 +22,7 @@ function json(obj, status = 200, extra = {}) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
-      "x-hillaxx-ai-build": HILLAXX_AI_BUILD,
+      "x-hillaxx-ai-build": BUILD_ID,
       ...extra
     }
   });
@@ -355,19 +355,18 @@ function overlaps(a, b) {
 }
 // Drops sentences the assistant already said in its last replies; never returns an empty answer.
 function dedupeReply(reply, previous) {
-  // Include short conversational sentences: the old five-word minimum let
-  // repeated openers such as "I'm doing well, thanks" pass through.
-  const prev = (previous || []).flatMap(sentencesOf).map(toks).filter((t) => t.size >= 3);
+  const prev = (previous || []).flatMap(sentencesOf).filter((x) => x.split(/\s+/).length >= 5).map(toks);
   if (!prev.length) return reply;
   let dropped = 0;
-  const lines = reply.split("\n").map((line) => sentencesOf(line).filter((sentence) => {
-    const t = toks(sentence);
-    if (t.size < 3) return true;
+  const lines = reply.split("\n").map((line) => sentencesOf(line).filter((x) => {
+    if (x.split(/\s+/).length < 5) return true;
+    const t = toks(x);
     if (prev.some((p) => overlaps(t, p) >= 0.8)) { dropped++; return false; }
     return true;
   }).join(" ")).filter(Boolean);
   if (!dropped) return reply;
-  return lines.join("\n").trim();
+  if (!lines.length) return "As I mentioned above, " + sentencesOf(reply)[0].replace(/^(It|This|That|The|We|You|They|There|These|Those|A|An)\b/, (c) => c.toLowerCase()) + " Is there a part you'd like me to explain differently?";
+  return lines.join("\n");
 }
 var QUICK = {
   howare: ["I'm doing well, thank you for asking! How can I help you today?", "All good here, thanks! What can I help you with?", "Doing great, thanks for asking. What brings you here today?"],
@@ -404,10 +403,10 @@ var HOWARE_RE = /\bhow (?:are|r) (?:you|u)\b|\bhow['’]?s it going\b|\bhow do y
 // A small model can carry an earlier answer's opener into a new reply; drop it when it is stale small-talk or a repeated opener.
 function dropRepeatedOpener(reply, previous, message, onlyStale = false) {
   const sents = sentencesOf(reply);
-  if (!sents.length) return reply;
-  const stale = SMALLTALK_OPENER.test(sents[0]) && !HOWARE_RE.test(String(message || "")) && (previous || []).length > 0;
+  if (sents.length < 2) return reply;
+  const stale = SMALLTALK_OPENER.test(sents[0]) && !HOWARE_RE.test(String(message || ""));
   const t0 = toks(sents[0]);
-  const repeated = t0.size >= 3 && (previous || []).flatMap((x) => sentencesOf(x)).some((f) => overlaps(t0, toks(f)) >= 0.6);
+  const repeated = t0.size >= 3 && (previous || []).map((x) => sentencesOf(x)[0]).filter(Boolean).some((f) => overlaps(t0, toks(f)) >= 0.6);
   if (!stale && (onlyStale || !repeated)) return reply;
   const at = reply.indexOf(sents[0]);
   return (reply.slice(0, at) + reply.slice(at + sents[0].length)).trim();
@@ -892,8 +891,8 @@ async function flushStale(env, { limit = 5, excludeSession = null } = {}) {
 }
 
 // src/api/chat.js
-var MAX_USER_MESSAGES = 60;
 var HISTORY_LIMIT = 24;
+// No fixed per-conversation message-count ceiling. Abuse protection remains rate-based.
 async function onRequestPost(context) {
   const { request, env } = context;
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
@@ -925,7 +924,6 @@ async function onRequestPost(context) {
       console.warn("history load failed; persistence disabled for this turn", e.message);
     }
   }
-  if (count >= MAX_USER_MESSAGES) return json({ error: "conversation_limit" }, 429);
   const mid = UUID_RE.test(String(body.message_id || "")) ? String(body.message_id) : "";
   if (mid) {
     const i = stored.findIndex((m) => m.mid === mid && m.role === "user" && !m.failed);
@@ -933,15 +931,10 @@ async function onRequestPost(context) {
     stored = stored.filter((m) => !(m.mid === mid && m.failed));
   }
   let history = normaliseHistory(stored.filter((m) => !m.failed).slice(-HISTORY_LIMIT));
-  // Browser fallback must preserve speaker roles. The old client sent only user
-  // text and this code labelled every item as user, discarding assistant context.
-  if (!history.length && Array.isArray(body.recent)) {
-    const fallback = body.recent.slice(-12).map((item) => {
-      if (typeof item === "string") return { role: "user", content: cleanText(item, 500) };
-      return { role: item && item.role, content: cleanText(item && item.content, 1200) };
-    });
-    history = normaliseHistory(fallback);
-  }
+  if (!history.length && Array.isArray(body.recent)) history = normaliseHistory(body.recent.slice(-12).map((item) => {
+    if (typeof item === "string") return { role: "user", content: cleanText(item, 500) };
+    return { role: item?.role === "assistant" ? "assistant" : "user", content: cleanText(item?.content, 500) };
+  }));
   const messages = normaliseHistory([...history, { role: "user", content: message }]);
   const userTexts = [...history.filter((m) => m.role === "user").map((m) => m.content), message];
   let reply = "", draft = null, openForm = false, mode = "ai", problem;
@@ -953,13 +946,12 @@ async function onRequestPost(context) {
     if (!draft) {
       r = dropRepeatedOpener(r, prevAssistant, message, true);
       r = dedupeReply(r, prevAssistant);
-      r = dropRepeatedOpener(r, prevAssistant, message);
+      if (!r.startsWith("As I mentioned above,")) r = dropRepeatedOpener(r, prevAssistant, message);
     }
-    // Never return a blank message after removing duplicated small-talk.
-    return r.trim() || "I have already covered that greeting. Let's focus on what you need help with now.";
+    return r;
   };
   if (quick) {
-    reply = polish(quick);
+    reply = quick;
     mode = "quick";
   } else try {
     if (!env.ANTHROPIC_API_KEY && !env.AI) throw Object.assign(new Error("no_ai_key"), { status: 503 });
@@ -1024,7 +1016,7 @@ async function onRequestPost(context) {
       context.waitUntil(flushStale(env, { limit: 3, excludeSession: sessionId }).catch((e) => console.warn("flush failed", e.message)));
     }
   }
-  return json({ reply, enquiry_draft: draft, open_form: openForm, mode, problem, build: HILLAXX_AI_BUILD });
+  return json({ reply, enquiry_draft: draft, open_form: openForm, mode, problem, build: BUILD_ID });
 }
 
 // src/api/enquiry.js
