@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-09.3";
+var BUILD_ID = "2026-12-09.5-free-hybrid";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -639,51 +639,16 @@ async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 1
   }
   throw lastErr;
 }
-async function callClaude(env, { system, messages, tools, maxTokens = 700, timeoutMs = 3e4, budgetMs = 5e4, cache = false, think = false, dynamic = "", freeMax = 900 }) {
-  const started = Date.now();
-  if (env.AI) {
-    try {
-      return await callFree(env, { system, messages, tools, maxTokens, freeMax });
-    } catch (e) {
-      if (!env.ANTHROPIC_API_KEY) throw e;
-      console.warn("Workers AI failed; trying Claude:", e.detail || e.message);
-    }
+async function callClaude(env, { system, messages, tools, maxTokens = 700, timeoutMs = 3e4, freeMax = 900 }) {
+  // Option A: Workers AI is the only inference provider. No paid Anthropic fallback.
+  if (!env.AI || typeof env.AI.run !== "function") {
+    throw Object.assign(new Error("no_free_ai_binding"), { status: 503, detail: "Cloudflare Workers AI binding is not configured" });
   }
-  if (!env.ANTHROPIC_API_KEY) throw Object.assign(new Error("no_ai_key"), { status: 503 });
-  if (Number(env.AI_TIMEOUT_MS) > 0) timeoutMs = Number(env.AI_TIMEOUT_MS);
-  const chain = [...new Set([env.AI_MODEL, ...MODEL_CHAIN].filter(Boolean))];
-  const end = started + Math.min(budgetMs, 55e3);
-  let lastErr;
-  // Each model gets the full request, then a plain one if the API rejects the extra settings.
-  for (const [model, plain] of chain.flatMap((m) => [[m, false], [m, true]])) {
-    if (plain && lastErr?.http !== 400) continue;
-    const left = end - Date.now();
-    if (left < 3e3) break;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), Math.min(timeoutMs, left));
-    try {
-      const body = { model, max_tokens: maxTokens, messages, system: cache && !plain ? [{ type: "text", text: system, cache_control: { type: "ephemeral" } }, ...dynamic ? [{ type: "text", text: dynamic }] : []] : system + (dynamic ? "\n\n" + dynamic : "") };
-      if (plain) {} else if (/-5-5$/.test(model)) {
-        body.output_config = { effort: think ? "medium" : "low" };
-        if (think) body.thinking = { type: "adaptive" };
-      } else if (think && /haiku-4-5/.test(model)) body.thinking = { type: "enabled", budget_tokens: 1500 };
-      if (tools) body.tools = tools;
-      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
-      const data = await r.json().catch(() => ({}));
-      if (r.ok && Array.isArray(data.content)) { data._model = model; return data; }
-      lastErr = Object.assign(new Error("ai_http_" + r.status), { status: 502, http: r.status, detail: JSON.stringify(data).slice(0, 300) });
-      if (r.status === 401 || r.status === 403) break;
-    } catch (e) {
-      lastErr = e;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw lastErr || new Error("ai_unavailable");
+  return callFree(env, { system, messages, tools, maxTokens, timeoutMs, freeMax });
 }
 function aiProblem(e) {
   if (e.message === "free_ai_failed") return /neuron|daily|4006|limit/i.test(e.detail) ? "FREE_DAILY_LIMIT" : "FREE_MODEL_ERROR";
-  if (e.message === "no_ai_key") return "NO_API_KEY";
+  if (e.message === "no_ai_key" || e.message === "no_free_ai_binding") return "NO_FREE_AI_BINDING";
   if (/credit balance|billing/i.test(e.detail || "")) return "NO_CREDIT";
   if (e.http === 401 || e.http === 403) return "KEY_REJECTED";
   if (e.http === 429) return "RATE_OR_SPEND_LIMIT";
@@ -778,6 +743,40 @@ function approvedAnswer(message) {
   if (hit && /price|cost|how much|package|include|do you|offer|can (i|you)|develop|build|bei/.test(t)) return /price|cost|how much|charge|bei|gharama/.test(t) ? out("Published packages:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}: ${p.price}`).join("\n") + "\n" + NOTE, true) : out("Yes, we can help with that. The published options are:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}`).join("\n") + "\nTell me a little about what you need and I will point you to the best fit.", true);
   if (/services|what do you (do|offer)/.test(t)) return out("Hillaxx offers websites, online stores, booking systems, custom business systems, Android apps, and maintenance and support.");
   return null;
+}
+
+// Deterministic, knowledge-backed sales fallback. Used when Workers AI is absent,
+// rate-limited, out of free Neurons, times out, or returns an unusable answer.
+function knowledgeFallback(message, userTexts = []) {
+  const t = String(message || "").toLowerCase();
+  const contextText = [ ...(Array.isArray(userTexts) ? userTexts.slice(-5) : []), message ].join(" ").toLowerCase();
+  const out = (reply, open_form = false) => ({ reply, open_form });
+  const priceIntent = /\b(price|prices|cost|costs|how much|charge|charges|budget|bei|gharama)\b/.test(t);
+  const serviceIntent = /\b(service|services|offer|offers|do you do|what do you do|what exactly|businesses in kenya|help businesses)\b/.test(t);
+  const categories = [
+    { slug: "websites", re: /\b(website|web site|websites|web design|web development)\b/ },
+    { slug: "ecommerce", re: /\b(e.?commerce|online store|online shop|sell online|product catalogue)\b/ },
+    { slug: "booking", re: /\b(booking|appointment|reservation|scheduling)\b/ },
+    { slug: "business-systems", re: /\b(custom business|management system|business system|inventory system|sacco system|member management|software)\b/ },
+    { slug: "android", re: /\b(android|mobile app|application|app development)\b/ },
+    { slug: "maintenance", re: /\b(maintenance|maintain|support plan|website support|technical support)\b/ }
+  ];
+  const category = categories.find(x => x.re.test(t) || priceIntent && x.re.test(contextText));
+  if (priceIntent && category) {
+    const items = CATALOGUE.filter(x => x.slug === category.slug);
+    if (items.length) return out("Here are the published " + items[0].service.toLowerCase() + " guide prices:\n" + items.map(x => "• " + x.name + ": " + x.price + " | " + x.usd).join("\n") + "\n\n" + NOTE + " Final pricing depends on the confirmed scope. Would you like help choosing the right option?", true);
+  }
+  if (category && /\b(include|includes|features|package|packages|what do i get|what is included)\b/.test(t)) {
+    const items = CATALOGUE.filter(x => x.slug === category.slug);
+    if (items.length) return out(items.map(x => x.name + ":\n" + x.features.map(f => "• " + f).join("\n")).join("\n\n") + "\n\nTell me the main outcome you want, and I can help narrow the options.", true);
+  }
+  if (serviceIntent || /\b(start|where do i start|don't know where to start|do not know where to start|need a solution)\b/.test(t)) {
+    return out("HILLAXX Digital Solutions helps businesses and organisations in Kenya and internationally with:\n• Responsive websites and web applications\n• E-commerce stores and product catalogues\n• Booking and appointment systems\n• Custom business management systems\n• Android applications\n• Website and system maintenance and support\n\nWe start by understanding your business goal, the people who will use the solution and the features you need. Then we recommend a suitable scope and provide a written quotation. What are you hoping to improve or make easier in your business?");
+  }
+  if (/\b(hello|hi|hey|habari|jambo)\b/.test(t)) return out("Hello and welcome to HILLAXX Digital Solutions! I can help explain our services, compare packages and guide you through a project enquiry. What would you like to work on?");
+  if (/\b(contact|whatsapp|phone|email|talk to|speak to)\b/.test(t)) return out(CONTACT);
+  if (/\b(start|where do i start|don't know where to start|do not know where to start|need a website|want a website)\b/.test(t)) return out("A good starting point is to clarify three things: what your business does, what visitors should be able to do on the website, and what content or products you already have. HILLAXX can help plan the pages, features and package. Is this a new business website or an upgrade to an existing one?");
+  return approvedAnswer(message) || out("I can still help with HILLAXX's verified services and published packages, even when the free AI allowance is unavailable. Tell me whether you're interested in a website, online store, booking system, custom business system, Android app or ongoing support. You can also reach the team on WhatsApp +254 746 064 990 or hillaryk171@gmail.com.");
 }
 
 // src/_lib/notify.js
@@ -956,7 +955,7 @@ async function onRequestPost(context) {
     reply = quick;
     mode = "quick";
   } else try {
-    if (!env.ANTHROPIC_API_KEY && !env.AI) throw Object.assign(new Error("no_ai_key"), { status: 503 });
+    if (!env.AI) throw Object.assign(new Error("no_free_ai_binding"), { status: 503 });
     const ai = await callClaude(env, { system: SYSTEM_PROMPT, messages, tools: TOOLS, maxTokens: style === "long" ? 6000 : style === "medium" ? 3000 : 2000, freeMax: STYLE_TOKENS[style], cache: true, think: style === "long" || askedPrice, dynamic: signalNotes(userTexts, prevAssistant) });
     const text = (ai.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
     const toolUse = (ai.content || []).find((b) => b.type === "tool_use" && b.name === "prepare_enquiry");
@@ -992,10 +991,10 @@ async function onRequestPost(context) {
     }
   } catch (e) {
     console.error("AI unavailable:", e.message, e.detail || "");
-    const q = approvedAnswer(message);
-    reply = "Sorry, the AI assistant is temporarily unavailable. " + (q ? "Here is what I can share in the meantime:\n\n" + q.reply : "Please try again in a moment, or reach the team directly. " + CONTACT);
-    openForm = q ? q.open_form : true;
-    mode = "unavailable";
+    const q = knowledgeFallback(message, userTexts);
+    reply = q.reply;
+    openForm = q.open_form;
+    mode = "knowledge_fallback";
     problem = aiProblem(e);
   }
   if (d.enabled && !historyLoadFailed) {
@@ -1220,7 +1219,7 @@ async function onRequestGet2({ request, env }) {
     packages_known: CATALOGUE.length,
     knowledge_ok: true
   };
-  const configured = { ai_binding: !!env.AI, ai_key: !!env.ANTHROPIC_API_KEY, database_key: !!env.SUPABASE_SERVICE_ROLE_KEY, email_key: !!env.RESEND_API_KEY, digest_token: !!env.DIGEST_TOKEN };
+  const configured = { ai_binding: !!env.AI, database_key: !!env.SUPABASE_SERVICE_ROLE_KEY, email_key: !!env.RESEND_API_KEY, digest_token: !!env.DIGEST_TOKEN };
   const token = url.searchParams.get("token");
   if (!token && url.searchParams.get("check") === "ai") {
     if (!await rateAllow(env, "diag:" + await ipHash(request, env), 6, 3600)) return json({ error: "rate_limited" }, 429);
