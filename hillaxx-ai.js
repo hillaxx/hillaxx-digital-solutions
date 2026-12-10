@@ -127,7 +127,7 @@
   }
   function addServiceCard(userText, reply) {
     var text = String(userText || '').toLowerCase();
-    var serviceIntent = /\b(i need|i want|looking for|help me choose|can you (?:build|make|develop|design)|do you offer|does hillaxx|your services|quote|quotation|package|improve my|update my|maintain my|build me|create me)\b/.test(text);
+    var serviceIntent = /\b(i need|i want|looking for|help me choose|can you (?:build|make|develop|design)|do you offer|does hillaxx|your services|quote|quotation|package|improve my|update my|maintain my|build me|create me|i would like to (?:build|create|develop|get))\b/.test(text);
     if (!serviceIntent) return;
     var item = null;
     if (/android app|mobile app|\bandroid\b/.test(text)) item = ['Android apps', 'Explore app development', '/android'];
@@ -148,9 +148,11 @@
     var askedPrice = /\b(price|prices|pricing|cost|costs|how much|budget|package|packages|quotation|quote|fees?|deposit|instalments?|discount|ksh|kes|usd|gharama)\b|\b(?:how|when|where) do i pay\b|\bcan i pay\b|\bpay (?:you|hillaxx)\b|\bpayment terms\b/.test(t);
     var paymentFeature = /\b(accept|take|receive|collect|process|support|enable)\b.{0,45}\b(payments?|m-?pesa|cards?|checkout|payment gateway)\b|\bpayment gateway\b/.test(t);
     var serviceInterest = /\b(website|web site|online store|e-?commerce|booking|appointment|android|app|business system|inventory|maintenance|support|digital marketing|social media marketing)\b/.test(t);
+    var serviceRequest = /\b(i need|i want|looking for|help me choose|can you (?:build|make|develop|design)|do you offer|does hillaxx|quote|quotation|package|build me|create me|improve my|update my|maintain my)\b/.test(t);
+    if (/^(?:ok|okay|alright|got it|understood|thanks|thank you|asante|sawa|poa|habari|jambo|hujambo|mambo|niaje|vipi|hi|hello|hey|good morning|good afternoon|good evening)\b/.test(t)) return;
     if (askedPrice) choices = ['Compare suitable options', 'What is included?', 'Discuss my requirements'];
     else if (paymentFeature) choices = ['M-Pesa integration', 'Card payment options', 'How would checkout work?'];
-    else if (serviceInterest) choices = ['Tell you about my business', 'Explain my main challenge', 'Discuss the features I need'];
+    else if (serviceInterest && serviceRequest) choices = ['Tell you about my business', 'Explain my main challenge', 'Discuss the features I need'];
     else return;
     if (log.querySelector('.chips')) return;
     var c = h('div', 'chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Suggested next steps');
