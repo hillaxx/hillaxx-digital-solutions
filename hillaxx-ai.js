@@ -191,6 +191,8 @@
     input.value = ''; autosize(); var c = log.querySelector('.chips'); if (c) c.remove();
     lastUserText = text; if (!isRetry) lastId = uuid(); var mine = gen, id = lastId;
     var recent = msgs.filter(function (m) { return m.r === 'user' || m.r === 'assistant'; }).slice(-12).map(function (m) { return { role: m.r, content: m.t.slice(0, 2000) }; });
+    /* On a retry the visitor's own message is already stored locally; do not send it twice. */
+    while (isRetry && recent.length && recent[recent.length - 1].role === 'user' && recent[recent.length - 1].content.trim() === text.slice(0, 2000).trim()) recent.pop();
     if (!isRetry) bubble('user', text, true);
     setBusy(true); typing(true); closedSent = false; clearTimeout(idleTimer); track('ai_message_sent');
     post('/api/chat', { session_id: sessionId, message: text, page: location.pathname, message_id: id, recent: recent }, 60000).then(function (res) {

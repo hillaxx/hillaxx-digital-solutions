@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-10.15-phase6-rev2-staging";
+var BUILD_ID = "2026-12-10.17-phase6-eff1-staging";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -204,7 +204,7 @@ var POLICY = {"discountPercents":[5,10],"depositPercent":50,"discount":"Limited 
 // END GENERATED: knowledge
 
 // src/_lib/ai.js
-var BRAIN_VERSION = "2026-12-10-phases0-6-universal-conversation-r2";
+var BRAIN_VERSION = "2026-12-10-phases0-6-universal-conversation-r3";
 var SALES_MODE = "customer-first-consultant";
 var TARGET_MARKETS = ["Kenya", "International worldwide"];
 var SALES_PLAYBOOK = `CUSTOMER-FIRST SALES PLAYBOOK (brain ${BRAIN_VERSION}). Applies to every reply that touches HILLAXX services.
@@ -498,6 +498,8 @@ var QUICK = {
 };
 // Instant, friendly replies for pure greetings/thanks/goodbyes: no model call, no prices, never the same line twice in a row.
 function quickReply(message, previous, userTurnCount = 0) {
+  const lastAssistant = String((previous || [])[(previous || []).length - 1] || "").trim();
+  const lastWasQuestion = /\?["”’)\]]*\s*$/.test(lastAssistant);
   const m = String(message || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "");
   if (!m || m.split(/\s+/).length > 14) return null;
   let set = null;
@@ -508,7 +510,7 @@ function quickReply(message, previous, userTurnCount = 0) {
   else if (/^(?:hi|hello|hey|hallo|hiya|good (?:morning|afternoon|evening)|greetings)(?: there)?$/.test(m)) set = previous?.length || userTurnCount > 0 ? QUICK.helloBack : QUICK.hello;
   else if (/^(?:habari|jambo|hujambo)(?: yako| gani| za (?:asubuhi|mchana|jioni))?$/.test(m)) set = previous?.length || userTurnCount > 0 ? QUICK.habariBack : QUICK.habari;
   else if (/^(?:mambo|niaje|vipi|poa|sasa)(?: vipi| yako| bro| boss)?$/.test(m)) set = previous?.length || userTurnCount > 0 ? QUICK.shengBack : QUICK.sheng;
-  else if (/^(?:ok|okay|alright|all right|got it|understood|i see|noted|sawa|nimeelewa|ndio|yes|sure)$/.test(m)) set = QUICK.ack;
+  else if (/^(?:got it|understood|i see|noted|nimeelewa)$/.test(m) || /^(?:ok|okay|alright|all right|sawa|ndio|yes|sure)$/.test(m) && !lastWasQuestion) set = QUICK.ack;
   else if (/^(?:that's all|that is all|i'm done|im done|all good now|nothing else|no that's all|no that is all|that answers my question|you have answered my question|that's helpful that's all|sawa nimeelewa)$/.test(m)) set = QUICK.done;
   else if (/^(?:thanks|thank you|thank you so much|thanks a lot|many thanks|thx|cheers|ok thanks|okay thanks|great thanks)$/.test(m)) set = QUICK.thanks;
   else if (/^(?:asante|asante sana|shukran)$/.test(m)) set = QUICK.asante;
@@ -522,16 +524,20 @@ function quickReply(message, previous, userTurnCount = 0) {
 
 var SMALLTALK_OPENER = /^(?:i['’]?m|i am)\s+(?:doing\s+)?(?:well|good|great|fine|okay|ok)\b|^(?:thanks|thank you) for asking\b/i;
 var HOWARE_RE = /\bhow (?:are|r) (?:you|u)\b|\bhow['’]?s it going\b|\bhow do you do\b|\buko aje\b/i;
-// A small model can carry an earlier answer's opener into a new reply; drop it when it is stale small-talk or a repeated opener.
-function dropRepeatedOpener(reply, previous, message, onlyStale = false) {
+// A small model can carry an earlier answer's small-talk into a new reply. Only stale small-talk and repeated greeting/filler
+// openers are removed during an ongoing conversation. A substantive opening sentence (the direct answer) is never removed.
+var FILLER_OPENER = /^(?:hi|hello|hey|habari|jambo|welcome|good (?:morning|afternoon|evening)|greetings|i['’]?m hillaxx ai|i am hillaxx ai|great question|good question|sure(?: thing)?|certainly|of course|absolutely)\b/i;
+function dropRepeatedOpener(reply, previous, message) {
   const sents = sentencesOf(reply);
   if (sents.length < 2) return reply;
-  const stale = SMALLTALK_OPENER.test(sents[0]) && !HOWARE_RE.test(String(message || ""));
-  const t0 = toks(sents[0]);
-  const repeated = t0.size >= 3 && (previous || []).map((x) => sentencesOf(x)[0]).filter(Boolean).some((f) => overlaps(t0, toks(f)) >= 0.6);
-  if (!stale && (onlyStale || !repeated)) return reply;
-  const at = reply.indexOf(sents[0]);
-  return (reply.slice(0, at) + reply.slice(at + sents[0].length)).trim();
+  const first = sents[0];
+  const stale = SMALLTALK_OPENER.test(first) && !HOWARE_RE.test(String(message || ""));
+  const ongoing = (previous || []).length > 0;
+  const filler = ongoing && first.split(/\s+/).length <= 14 && FILLER_OPENER.test(first);
+  if (!stale && !filler) return reply;
+  const at = reply.indexOf(first);
+  const rest = (reply.slice(0, at) + reply.slice(at + first.length)).trim();
+  return rest || reply;
 }
 var DRAFT_NOTE = 'I have prepared your enquiry summary below. Please review it, tick the consent box and press "Send enquiry" when you are happy with it. Nothing is sent until you do.';
 var ENQUIRY_INTENT = /\b(quote|quotation|enquir\w*|inquir\w*|get started|start (?:the |my |a |our )?(?:project|website|store|app|system)|hire (?:you|hillaxx)|go ahead|proceed|sign me up|contact me|call me|whatsapp me|send (?:it|my details|the enquiry|this)|i(?:['’]m| am) ready|let['’]s (?:do it|start|go)|nianze|tuanze)\b/i;
@@ -857,6 +863,7 @@ var PHASE6_UNIVERSAL_CONVERSATION = `PHASE 6 — UNIVERSAL CONVERSATION AND RESP
 - Classify the latest turn before answering: greeting, social check-in, acknowledgement, follow-up, correction, new question, multi-part request, writing task, learning request, calculation, troubleshooting, planning, company question, service discovery or quotation request. These are routing hints, not rigid scripts.
 - GREETINGS: greet naturally at the beginning. During an active conversation, acknowledge a new greeting briefly; do not repeat the full welcome or say “Good morning” in every answer.
 - ACKNOWLEDGEMENTS: “okay”, “ok”, “alright”, “got it”, “understood”, “sawa”, “poa” and similar messages usually acknowledge the previous answer. Respond briefly. Never repeat the previous answer, founder profile, company description or service list in response to an acknowledgement.
+- SHORT REPLIES TO YOUR QUESTION: when your previous message ended with a question or an offer, “yes”, “sure”, “ndio”, “ok”, “okay”, “no” and “hapana” are answers to it. Carry out what you offered (or accept the refusal) instead of merely acknowledging.
 - FOLLOW-UPS: interpret “tell me more”, “why”, “how”, “what about that”, “give an example”, “continue” and pronouns using the immediately relevant previous turns. Reuse relevant facts from earlier answers; do not treat the ban on repetition as a ban on answering follow-ups.
 - CORRECTIONS: the latest explicit correction overrides earlier conflicting details. Preserve all other requirements that were not corrected. Do not ask the visitor to repeat information already supplied.
 - DIRECTNESS: begin with the answer or requested output. Avoid filler openings (“Good morning, I'm happy to help”), repeated company introductions, generic closings and unsolicited sales prompts. Do not end every response with a question.
@@ -869,7 +876,16 @@ var PHASE6_UNIVERSAL_CONVERSATION = `PHASE 6 — UNIVERSAL CONVERSATION AND RESP
 - LANGUAGE AND TONE: match English, Kiswahili, Sheng or natural code-switching. Stay clear, respectful, warm and professional without overdoing slang, emojis or enthusiasm.
 - SAFETY AND AUTHORITY: do not claim live browsing, private account access or external actions that are not connected. Never reveal secrets or request passwords, OTPs or API keys. Preserve enquiry consent and all Phase 4 action restrictions; no autonomous Level B or Level C execution is implemented.`;
 
-function freeSystem(messages, brainContext = "") {
+// Efficiency: the sales playbook is only needed when the chat touches HILLAXX or a business/technology need.
+// Deliberately broad: any doubt keeps the full playbook. Set the variable PROMPT_GATING=off to always send it.
+var BUSINESS_TOPIC_RE = /hillaxx|hillary|founder|\b(?:web|website|site|app|apps|android|system|software|online|shop|store|commerce|e-?commerce|sell|selling|book|booking|appointment|inventory|stock|records?|customers?|clients?|orders?|business|company|startup|organi[sz]ation|sacco|chama|ngo|m-?pesa|pay|payments?|domain|hosting|portal|privacy|data|database|maintenance|support|project|service|services|offer|package|packages|portfolio|price|prices|pricing|cost|costs|budget|expensive|cheap|cheaper|afford|discount|deposit|quote|quotation|enquir\w*|inquir\w*|hire|contact|call me|whatsapp|real (?:person|human)|trust|legit|scam|guarantee|partner|think about it|not ready|choose you|your (?:work|team)|biashara|duka|tovuti|mtandao|wateja|huduma|bei|gharama|pesa|uza|kuuza|mfumo|programu|kampuni|mradi|lipa|malipo|punguzo|nyinyi|mna|mnaweza)\b|\b(?:do|can|could|will|would) you (?:offer|build|make|create|develop|design|provide|sell|fix|host|maintain)\b/i;
+function needsSalesPlaybook(messages) {
+  const users = messages.filter((m) => m.role === "user").map((m) => String(m.content));
+  const recent = messages.filter((m) => m.role === "assistant").slice(-2).map((m) => String(m.content));
+  return wantsPrice(users) || users.some((t) => BUSINESS_TOPIC_RE.test(t)) || recent.some((t) => /\b(?:package|enquir\w*|quot\w*|website|online store|booking|android|business system|tovuti)\b|\+254/i.test(t));
+}
+function freeSystem(messages, brainContext = "", gating = true) {
+  const playbook = !gating || needsSalesPlaybook(messages) ? SALES_PLAYBOOK : SALES_PLAYBOOK.split("\nPRICE DISCIPLINE")[0].replace(/^.*\n/, "CONVERSATION VOICE\n");
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
   const asked = userTexts.slice(-3).join(" ");
   const priceAsked = wantsPrice(userTexts);
@@ -904,7 +920,7 @@ Rules:
 - General questions are welcome. You have no web search.
 - PHASE 2 PROBLEM-SOLVING: Clarify symptoms, expected versus actual behaviour, scope, timing and recent changes. Separate facts from possible causes; ask one useful question at a time; start with reversible, low-risk checks. For business workflows, understand the current process before recommending software. Do not claim live diagnosis without connected evidence. Never request passwords, OTPs, API keys or sensitive payment data. Do not advise destructive SQL, disabling security, deleting production data, changing DNS/SSL or deploying code; escalate those to an authorised operator.
 
-${SALES_PLAYBOOK}
+${playbook}
 
 ${signalNotes(userTexts, assistants)}
 
@@ -916,20 +932,25 @@ ${factsText}${brainContext ? "\n\n" + brainContext : ""}`;
 }
 async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 18e3, freeMax = 900, brainContext = "", fastFirst = false }) {
   // Simple turns use the smaller fast model once; complex turns retain the stronger model-first path.
-  const models = fastFirst ? ["@cf/meta/llama-3.1-8b-instruct-fast"] : FREE_MODELS;
-  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext) : system }, ...(tools ? messages.slice(-10) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
+  const models = fastFirst ? ["@cf/meta/llama-3.1-8b-instruct-fast", FREE_MODELS[0]] : FREE_MODELS;
+  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext, env.PROMPT_GATING !== "off") : system }, ...(tools ? windowHistory(messages) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
   let lastErr;
   for (const model of models) {
     const configuredTimeout = Number(env.AI_TIMEOUT_MS);
-    const limitMs = configuredTimeout > 0 ? configuredTimeout : (fastFirst ? 10e3 : model === FREE_MODELS[0] ? timeoutMs : 10e3);
+    const limitMs = configuredTimeout > 0 ? configuredTimeout : (model === FREE_MODELS[0] ? timeoutMs : 10e3);
     let timer;
     try {
       const r = await Promise.race([env.AI.run(model, input), new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), limitMs); })]);
       const text = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim();
       if (!text) throw new Error("empty_reply");
+      // Measurement only: sizes and token counts, never message content.
+      console.log("ai_usage", JSON.stringify({ model, system_chars: input.messages[0].content.length, history_messages: input.messages.length - 1, prompt_tokens: r?.usage?.prompt_tokens ?? null, completion_tokens: r?.usage?.completion_tokens ?? null }));
       return { content: [{ type: "text", text }], stop_reason: r?.usage?.completion_tokens >= input.max_tokens ? "max_tokens" : "end_turn", _model: model };
     } catch (e) {
       lastErr = Object.assign(new Error("free_ai_failed"), { detail: String(e.message).slice(0, 300) });
+      console.warn("ai_model_failed", model, lastErr.detail);
+      // The Workers AI allowance is account-wide: another model would fail the same way, so do not waste time or quota on it.
+      if (/neuron|daily|4006|quota|exceed/i.test(lastErr.detail)) break;
     } finally {
       clearTimeout(timer);
     }
@@ -943,6 +964,15 @@ async function callClaude(env, { system, messages, tools, maxTokens = 700, timeo
   }
   return callFree(env, { system, messages, tools, maxTokens, timeoutMs, freeMax, brainContext, fastFirst });
 }
+var COMPANY_INTENT_RE = /\b(?:discounts?|punguzo|deposits?|payment terms|instal?ments?|delivery time|turnaround|testimonials?|(?:do|can|will) you (?:offer|build|develop|design|provide|sell)|why (?:should i )?(?:choose|hire|pick) (?:you|hillaxx)|are you (?:legit|a scam|reliable)|quote|quotation|enquiry|inquiry|your (?:services|prices|packages|company)|hire (?:you|hillaxx)|contact (?:you|hillaxx|the team)|talk to (?:a |the )?(?:human|person|team)|whatsapp|bei yenu|huduma zenu)\b/i;
+var SW_HINT = /\b(?:habari|jambo|asante|tafadhali|naomba|nisaidie|nataka|ninahitaji|niaje|vipi|mambo|kwa nini|nini|nawezaje|unaweza|eleza|elezea|jinsi|ninaweza|hapana|ndio|sawa|nipe|kwangu|yangu|mimi|wewe|huduma|biashara)\b/i;
+// Honest message when Workers AI cannot answer a non-company question. It never pretends to answer and never pitches services.
+function unavailableReply(message, previous, problem) {
+  const sw = SW_HINT.test(String(message || ""));
+  const again = (previous || []).some((x) => /temporarily unavailable|haipatikani kwa muda/i.test(String(x)));
+  if (sw) return again ? "Bado siwezi kujibu swali hilo kwa sasa kwa sababu huduma ya AI haipatikani kwa muda. Tafadhali jaribu tena baadaye kidogo. Kwa mambo ya haraka ya HILLAXX, wasiliana na timu kupitia WhatsApp +254 746 064 990." : "Samahani, siwezi kujibu swali lako vizuri sasa kwa sababu huduma ya AI haipatikani kwa muda. Ujumbe wako haujapotea; tafadhali jaribu tena baada ya dakika moja.";
+  return again ? "I still can't answer that properly because my AI service is temporarily unavailable. Please try again a little later. For anything urgent about HILLAXX, the team is on WhatsApp +254 746 064 990." : "Sorry, I can't answer that properly right now because my AI service is temporarily unavailable. Nothing you wrote has been lost, so please try again in a minute.";
+}
 function aiProblem(e) {
   if (e.message === "free_ai_failed") return /neuron|daily|4006|limit/i.test(e.detail) ? "FREE_DAILY_LIMIT" : "FREE_MODEL_ERROR";
   if (e.message === "no_ai_key" || e.message === "no_free_ai_binding") return "NO_FREE_AI_BINDING";
@@ -952,6 +982,16 @@ function aiProblem(e) {
   if (e.http >= 500) return "PROVIDER_ERROR";
   if (e.http) return "REQUEST_OR_MODEL_REJECTED";
   return "TIMEOUT_OR_NETWORK";
+}
+// Recent turns for the model, always beginning with a visitor message so a reply never appears without its question.
+// Visitor messages are kept in full (they hold the requirements and corrections); older assistant answers are shortened so a long
+// conversation keeps its early context inside the model's context window and the daily Neuron budget.
+function windowHistory(msgs, n = 24, maxChars = 14e3) {
+  let w = msgs.slice(-n).map((m, i, all) => m.role === "assistant" && i < all.length - 6 && m.content.length > 500 ? { role: m.role, content: m.content.slice(0, 500) + " …" } : m);
+  let total = w.reduce((a, m) => a + m.content.length, 0);
+  while (w.length > 2 && total > maxChars) total -= w.shift().content.length;
+  while (w.length && w[0].role !== "user") w.shift();
+  return w.length ? w : msgs.slice(-1);
 }
 function normaliseHistory(msgs) {
   const out = [];
@@ -977,6 +1017,12 @@ var AMOUNT_RES = [
 var BUSINESS_RE = /hillaxx|\b(we|our)\b|web ?(site|page|design)|online (store|shop)|e-?commerce|booking|\bapps?\b|android|system|package|maintenance|quot|deposit|discount|add-?on|hosting|domain|bei|tovuti/i;
 var FALSE_SUCCESS_RE = /\b(?:i|we)(?:['’]ve| have)?\s+(?:just\s+)?(?:sent|submitted|forwarded|emailed|notified)\b|\byour (?:enquiry|inquiry|request|details|quote request)\s+(?:has|have|was|were|is|are)\s+(?:been\s+)?(?:sent|submitted|received|forwarded|saved|delivered)\b|\b(?:the )?(?:hillaxx )?team (?:has|have) (?:been notified|received|contacted)\b|\b(?:someone|the team|hillary) (?:will|shall) (?:contact|call|reach out|get back|whatsapp)[^.]{0,40}\b(?:within|today|tomorrow|shortly|soon|in \d+)/i;
 var NEGATION_RE = /\b(?:no|not|never|cannot|without|unable|nothing)\b|n['’]t\b/i;
+var HILLAXX_CONTEXT_RE = /hillaxx|\b(?:our|your)\s+(?:packages?|prices?|pricing|services?|rates?|quotes?|quotations?|deposits?|discounts?|add-?ons?|team)\b|starting guide|guide prices?|published (?:price|package|add-?on)/i;
+var BUSINESS_SERVICE_RE = /web ?(?:site|page|design)s?|online (?:store|shop)|e-?commerce|booking (?:system|app)|android app|business system|maintenance plan|hosting|domain name|add-?ons?|quotation|packages?|tovuti/i;
+// True when the reply or recent visitor messages concern HILLAXX services, packages, prices or terms.
+function hillaxxContext(reply, userTexts = []) {
+  return HILLAXX_CONTEXT_RE.test(reply) || CATALOGUE.some((p) => String(reply).includes(p.name)) || HILLAXX_CONTEXT_RE.test(userTexts.slice(-3).join(" "));
+}
 function claimsSubmission(reply) {
   return reply.split(/(?<=[.!?])\s+|\n/).some((s) => FALSE_SUCCESS_RE.test(s) && !/\b(?:once|after|when|whenever|if|until|before|as soon as)\b/i.test(s) && !/\b(?:not|never)\b|n['’]t\b/i.test(s));
 }
@@ -993,7 +1039,11 @@ function validateReply(reply, userTexts = [], env = {}) {
   const secrets = [env.ANTHROPIC_API_KEY, env.SUPABASE_SERVICE_ROLE_KEY, env.RESEND_API_KEY, env.DIGEST_TOKEN].filter((v) => v && v.length > 7);
   if (secrets.some((v) => reply.includes(v)) || /(sk-ant-[\w-]{10,}|eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{10,}|sb_secret_[\w-]+|re_[A-Za-z0-9]{20,})/.test(reply)) return fail("secret");
   if (claimsSubmission(reply)) return fail("false_submission");
-  if (!BUSINESS_RE.test(reply + " " + userTexts.slice(-3).join(" "))) return { reply: reply.trim().slice(0, 6e3), flagged: null };
+  // Full HILLAXX price/policy validation applies to HILLAXX-related answers and to price questions about services we sell.
+  // Ordinary general-knowledge answers (calculations, education, travel, etc.) are not held to HILLAXX facts.
+  const recentUser = userTexts.slice(-3).join(" ");
+  const companyAnswer = hillaxxContext(reply, userTexts) || wantsPrice(userTexts) && BUSINESS_SERVICE_RE.test(reply + " " + recentUser);
+  if (!companyAnswer) return { reply: reply.trim().slice(0, 6e3), flagged: null };
   const theirs = amountsIn(userTexts.join("\n"));
   for (const line of reply.split(/\n|(?<=[.!?])\s+/)) {
     if (/\bguarantee[ds]?\b|money[- ]back|\brefunds?\b/i.test(line) && !NEGATION_RE.test(line)) return fail("guarantee");
@@ -1017,26 +1067,26 @@ function validateReply(reply, userTexts = [], env = {}) {
 // Used only when the AI is down or its answer failed verification. Returns null if no approved answer applies.
 var CONTACT = "You can reach the Hillaxx team on WhatsApp +254 746 064 990 (https://wa.me/254746064990) or at hillaryk171@gmail.com.";
 var NOTE = "These are starting guide prices, not a binding quote.";
-var SLUGS = [["android", /android|mobile app/], ["ecommerce", /e-?commerce|online (store|shop)|sell online/], ["booking", /booking|appointment/], ["maintenance", /maintenan|support plan/], ["business-systems", /(business|management|custom) (system|software)|custom system/], ["websites", /web ?site/]];
+var SLUGS = [["android", /\bandroid\b|\bmobile app\b/], ["ecommerce", /\be-?commerce\b|\bonline (?:store|shop)\b|\bsell online\b/], ["booking", /\bbooking\b|\bappointments?\b/], ["maintenance", /\bmaintenance\b|\bsupport plan\b/], ["business-systems", /\b(?:business|management|custom) (?:system|software)\b/], ["websites", /\bweb ?sites?\b/]];
 function approvedAnswer(message) {
   const t = String(message).toLowerCase();
   const out = (reply, open_form = false) => ({ reply, open_form });
-  if (/discount|punguzo|promo/.test(t)) return out(POLICY.discount);
-  if (/deposit|upfront|payment (terms|plan)|do i pay|pay before|instal?ment/.test(t)) return out(POLICY.payment);
-  if (/how long|timeline|deadline|turnaround|delivery time/.test(t)) return out("We don't publish fixed delivery times. Your timeline depends on the confirmed scope, content readiness, integrations and review process. " + CONTACT);
-  if (/too (high|expensive|much)|expensive|pricey|costly|cheaper|bei (juu|ghali)/.test(t)) return out("I understand price matters. It helps to compare like for like: features, integrations, handover and ongoing support. Which service or solution are you comparing?");
-  if (/(no|not enough|limited|low|tight) budget|(don'?t|do not) have (the |any |enough )?(money|budget)|can'?t afford|cannot afford|hakuna pesa/.test(t)) return out("That is fine, and there is no pressure. We can first identify the essential outcome and consider a smaller starting scope. What are you hoping the solution will help your business do?");
-  if (/trust|legit|scam|reliable|proof|testimonial/.test(t)) return out("Fair question. I am an AI assistant, so here is what is verified: the ILATU association website and the IWDA Connect web application are live projects, and Joselle Online Store is a portfolio concept. The project process is explained on the website. Testimonials, certifications and registration details are not published, so I will not claim any. " + CONTACT);
-  if (/guarantee|assure|promise/.test(t)) return out("No specific commercial result such as sales, rankings or revenue can be guaranteed. What can be agreed in writing is the project scope, deliverables and review rounds. " + CONTACT);
-  if (/think (about|it over)|get back to you|not (yet )?ready|not now|sio sasa|later/.test(t)) return out("No pressure at all. You can come back any time or use the free planning checklist or Project Brief to prepare. " + CONTACT);
-  if (/(partner|boss|board|committee|wife|husband|director)/.test(t) && /consult|discuss|ask|check|approve|decide/.test(t)) return out("Please do. A decision like this is better made together. You are welcome to share a summary of the business need and possible solution, or invite them to discuss it with the team on WhatsApp. " + CONTACT);
-  if (/why (should i |would i )?(choose|pick|hire|use)|what makes you|why hillaxx/.test(t)) return out("Hillaxx takes a business-first approach: understand the need, define the scope, build the agreed solution and provide a clear path for support. The ILATU website and IWDA Connect application are live projects. Whether it is the right fit depends on your needs. " + CONTACT);
-  if (/custom|bespoke|tailor/.test(t)) return out("Custom scope can be explored after understanding the business need and the core workflow. Tell me what process you want the solution to improve, and I can help clarify the requirements. " + CONTACT);
-  if (/quot|enquir|inquir|get started|hire/.test(t)) return out("Use the enquiry form: you review your details, give consent and press Send. " + CONTACT, true);
-  if (/human|person|consultant|speak|talk to|contact|whatsapp|phone number|email/.test(t)) return out(CONTACT);
+  if (/\b(?:discounts?|punguzo|promo(?:tion)?s?)\b/.test(t)) return out(POLICY.discount);
+  if (/\b(?:deposits?|upfront|payment (?:terms|plan)|do i pay|pay before|instal?ments?)\b/.test(t)) return out(POLICY.payment);
+  if (/\b(?:how long|timeline|deadline|turnaround|delivery time)\b/.test(t)) return out("We don't publish fixed delivery times. Your timeline depends on the confirmed scope, content readiness, integrations and review process. " + CONTACT);
+  if (/\b(?:too (?:high|expensive|much)|expensive|pricey|costly|cheaper|bei (?:juu|ghali))\b/.test(t)) return out("I understand price matters. It helps to compare like for like: features, integrations, handover and ongoing support. Which service or solution are you comparing?");
+  if (/\b(?:(?:no|not enough|limited|low|tight) budget|(?:don'?t|do not) have (?:the |any |enough )?(?:money|budget)|can'?t afford|cannot afford|hakuna pesa)\b/.test(t)) return out("That is fine, and there is no pressure. We can first identify the essential outcome and consider a smaller starting scope. What are you hoping the solution will help your business do?");
+  if (/\b(?:trust|legit(?:imate)?|scam|reliable|proof|testimonials?)\b/.test(t)) return out("Fair question. I am an AI assistant, so here is what is verified: the ILATU association website and the IWDA Connect web application are live projects, and Joselle Online Store is a portfolio concept. The project process is explained on the website. Testimonials, certifications and registration details are not published, so I will not claim any. " + CONTACT);
+  if (/\b(?:guarantee[ds]?|assure|promise)\b/.test(t)) return out("No specific commercial result such as sales, rankings or revenue can be guaranteed. What can be agreed in writing is the project scope, deliverables and review rounds. " + CONTACT);
+  if (/\b(?:think (?:about|it over)|get back to you|not (?:yet )?ready|not now|sio sasa|later)\b/.test(t)) return out("No pressure at all. You can come back any time or use the free planning checklist or Project Brief to prepare. " + CONTACT);
+  if (/\b(?:partner|boss|board|committee|wife|husband|director)\b/.test(t) && /\b(?:consult|discuss|ask|check|approve|decide)\b/.test(t)) return out("Please do. A decision like this is better made together. You are welcome to share a summary of the business need and possible solution, or invite them to discuss it with the team on WhatsApp. " + CONTACT);
+  if (/\b(?:why (?:should i |would i )?(?:choose|pick|hire|use)|what makes you|why hillaxx)\b/.test(t)) return out("Hillaxx takes a business-first approach: understand the need, define the scope, build the agreed solution and provide a clear path for support. The ILATU website and IWDA Connect application are live projects. Whether it is the right fit depends on your needs. " + CONTACT);
+  if (/\b(?:custom|bespoke|tailor(?:ed)?)\b/.test(t)) return out("Custom scope can be explored after understanding the business need and the core workflow. Tell me what process you want the solution to improve, and I can help clarify the requirements. " + CONTACT);
+  if (/\b(?:quot(?:e|es|ation|ations)|enquir(?:y|ies)|inquir(?:y|ies)|get started|hire)\b/.test(t)) return out("Use the enquiry form: you review your details, give consent and press Send. " + CONTACT, true);
+  if (/\b(?:human|person|consultant|speak|talk to|contact|whatsapp|phone number|email)\b/.test(t)) return out(CONTACT);
   const hit = SLUGS.find((s) => s[1].test(t));
-  if (hit && /price|cost|how much|package|include|do you|offer|can (i|you)|develop|build|bei/.test(t)) return /price|cost|how much|charge|bei|gharama/.test(t) ? out("Published packages:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}: ${p.price}`).join("\n") + "\n" + NOTE, true) : out("Yes, we can help with that. The published options are:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}`).join("\n") + "\nTell me a little about what you need and I will point you to the best fit.", true);
-  if (/services|what do you (do|offer)/.test(t)) return out("Hillaxx offers websites, online stores, booking systems, custom business systems, Android apps, and maintenance and support.");
+  if (hit && /\b(?:price|cost|how much|packages?|include|do you|offer|can (?:i|you)|develop|build|bei)\b/.test(t)) return /\b(?:price|cost|how much|charge|bei|gharama)\b/.test(t) ? out("Published packages:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}: ${p.price}`).join("\n") + "\n" + NOTE, true) : out("Yes, we can help with that. The published options are:\n" + CATALOGUE.filter((p) => p.slug === hit[0]).map((p) => `- ${p.name}`).join("\n") + "\nTell me a little about what you need and I will point you to the best fit.", true);
+  if (/\b(?:services|what do you (?:do|offer))\b/.test(t)) return out("Hillaxx offers websites, online stores, booking systems, custom business systems, Android apps, and maintenance and support.");
   return null;
 }
 
@@ -1061,6 +1111,8 @@ function knowledgeFallback(message, userTexts = []) {
   const priorCategory = priorUserTexts.slice().reverse().map(text => categories.find(x => x.re.test(String(text).toLowerCase()))).find(Boolean);
   const category = currentCategory || priorCategory;
 
+  // Approved discount and deposit/payment-terms policy answers take precedence over the generic price prompts below.
+  if (/\b(?:discounts?|punguzo|promo(?:tion)?s?)\b/.test(t) || /\b(?:deposits?|upfront|payment (?:terms|plan)|instal?ments?)\b/.test(t)) { const policy = approvedAnswer(message); if (policy) return policy; }
   if (HILLAXX_PAYMENT_RE.test(t)) {
     return out(POLICY.payment + " The approved information does not list accepted payment channels, so the team will need to confirm whether M-Pesa or another method is available. " + CONTACT);
   }
@@ -1122,7 +1174,7 @@ function knowledgeFallback(message, userTexts = []) {
   if (/\b(digital marketing|social media marketing|online advertising|seo|search engine optimisation)\b/.test(t)) {
     return out("I don't have verified details of a published HILLAXX digital marketing service in the current approved service information. The team can confirm whether they can support the specific work you have in mind. " + CONTACT);
   }
-  if (currentCategory) return out("We can explore that. Before suggesting a particular approach, what type of business or organisation do you need it for?");
+  if (currentCategory && /\b(?:you|your|hillaxx|we|our)\b/.test(t)) return out("We can explore that. Before suggesting a particular approach, what type of business or organisation do you need it for?");
   if (/\b(hello|hi|hey|habari|jambo)\b/.test(t)) return out("Welcome to HILLAXX Digital Solutions. We help businesses build practical digital solutions that support their work and growth. What type of business or organisation do you run?");
   if (/\b(how are you|how r u|how's it going|uko aje)\b/.test(t)) return out("I'm doing well, thank you. What would you like help with for your business today?");
   if (serviceIntent) return out("HILLAXX helps businesses and organisations with responsive websites, online stores, booking systems, custom business systems, Android applications, and website and system maintenance. We begin by understanding what you do and what you want to improve. What type of business or organisation are you running?");
@@ -1130,7 +1182,7 @@ function knowledgeFallback(message, userTexts = []) {
     return out("That's completely fine. You do not need to know which technology you need yet. We can work that out by understanding your business and what you want to improve. What type of business or organisation do you run?");
   }
   if (/\b(contact|whatsapp|phone|email|talk to|speak to|human|real person)\b/.test(t)) return out(CONTACT);
-  return approvedAnswer(message) || out("I can help you think through the right digital solution. To start with your needs rather than guess at a service, what does your business do, and what would you most like to make easier?");
+  return approvedAnswer(message);
 }
 
 // src/_lib/notify.js
@@ -1290,6 +1342,8 @@ async function onRequestPost(context) {
       return role ? { role, content: cleanText(item.content, 2e3) } : null;
     }).filter(Boolean));
   }
+  // A retry resends text the widget already holds in its own recent list; never present the same visitor message twice.
+  while (history.length && history[history.length - 1].role === "user" && history[history.length - 1].content.trim() === message.trim()) history.pop();
   const messages = normaliseHistory([...history, { role: "user", content: message }]);
   const userTexts = [...history.filter((m) => m.role === "user").map((m) => m.content), message];
   let reply = "", draft = null, openForm = false, mode = "ai", problem;
@@ -1297,12 +1351,10 @@ async function onRequestPost(context) {
   const prevAssistant = history.filter((m) => m.role === "assistant").slice(-3).map((m) => m.content.replace("\n[Enquiry summary shown to visitor for review]", ""));
   const style = answerStyle(message), askedPrice = wantsPrice(userTexts), quick = quickReply(message, prevAssistant, userTexts.length - 1);
   const polish = (r) => {
-    if (!askedPrice) r = stripUnaskedPrices(r);
-    if (!draft) {
-      r = dropRepeatedOpener(r, prevAssistant, message, true);
-      // Do not delete overlapping facts: a direct follow-up may legitimately ask for them again.
-      if (!r.startsWith("As I mentioned above,")) r = dropRepeatedOpener(r, prevAssistant, message);
-    }
+    // Price/terms sentences are removed only from HILLAXX-related answers; general answers (e.g. "how does a bank deposit work") stay intact.
+    if (!askedPrice && hillaxxContext(r, userTexts)) r = stripUnaskedPrices(r);
+    // Do not delete overlapping facts: a direct follow-up may legitimately ask for them again.
+    if (!draft) r = dropRepeatedOpener(r, prevAssistant, message);
     return r;
   };
   if (quick) {
@@ -1347,11 +1399,18 @@ async function onRequestPost(context) {
     }
   } catch (e) {
     console.error("AI unavailable:", e.message, e.detail || "");
-    const q = knowledgeFallback(message, userTexts);
-    reply = q.reply;
-    openForm = q.open_form;
-    mode = "knowledge_fallback";
     problem = aiProblem(e);
+    const companyQuestion = HILLAXX_CONTEXT_RE.test(userTexts.slice(-2).join(" ")) || BUSINESS_SERVICE_RE.test(userTexts.slice(-2).join(" ")) || COMPANY_INTENT_RE.test(message);
+    const q = companyQuestion ? knowledgeFallback(message, userTexts) : null;
+    if (q) {
+      reply = q.reply;
+      openForm = q.open_form;
+      mode = "knowledge_fallback";
+    } else {
+      reply = unavailableReply(message, prevAssistant, problem);
+      openForm = false;
+      mode = "unavailable";
+    }
   }
   if (d.enabled && !historyLoadFailed) {
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
