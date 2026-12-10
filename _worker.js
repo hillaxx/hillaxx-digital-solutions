@@ -1,4 +1,4 @@
-var BUILD_ID = "2026-12-10.17-phase6-eff1-staging";
+var BUILD_ID = "2026-12-10.16-phase6-rev3-staging";
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -876,16 +876,7 @@ var PHASE6_UNIVERSAL_CONVERSATION = `PHASE 6 — UNIVERSAL CONVERSATION AND RESP
 - LANGUAGE AND TONE: match English, Kiswahili, Sheng or natural code-switching. Stay clear, respectful, warm and professional without overdoing slang, emojis or enthusiasm.
 - SAFETY AND AUTHORITY: do not claim live browsing, private account access or external actions that are not connected. Never reveal secrets or request passwords, OTPs or API keys. Preserve enquiry consent and all Phase 4 action restrictions; no autonomous Level B or Level C execution is implemented.`;
 
-// Efficiency: the sales playbook is only needed when the chat touches HILLAXX or a business/technology need.
-// Deliberately broad: any doubt keeps the full playbook. Set the variable PROMPT_GATING=off to always send it.
-var BUSINESS_TOPIC_RE = /hillaxx|hillary|founder|\b(?:web|website|site|app|apps|android|system|software|online|shop|store|commerce|e-?commerce|sell|selling|book|booking|appointment|inventory|stock|records?|customers?|clients?|orders?|business|company|startup|organi[sz]ation|sacco|chama|ngo|m-?pesa|pay|payments?|domain|hosting|portal|privacy|data|database|maintenance|support|project|service|services|offer|package|packages|portfolio|price|prices|pricing|cost|costs|budget|expensive|cheap|cheaper|afford|discount|deposit|quote|quotation|enquir\w*|inquir\w*|hire|contact|call me|whatsapp|real (?:person|human)|trust|legit|scam|guarantee|partner|think about it|not ready|choose you|your (?:work|team)|biashara|duka|tovuti|mtandao|wateja|huduma|bei|gharama|pesa|uza|kuuza|mfumo|programu|kampuni|mradi|lipa|malipo|punguzo|nyinyi|mna|mnaweza)\b|\b(?:do|can|could|will|would) you (?:offer|build|make|create|develop|design|provide|sell|fix|host|maintain)\b/i;
-function needsSalesPlaybook(messages) {
-  const users = messages.filter((m) => m.role === "user").map((m) => String(m.content));
-  const recent = messages.filter((m) => m.role === "assistant").slice(-2).map((m) => String(m.content));
-  return wantsPrice(users) || users.some((t) => BUSINESS_TOPIC_RE.test(t)) || recent.some((t) => /\b(?:package|enquir\w*|quot\w*|website|online store|booking|android|business system|tovuti)\b|\+254/i.test(t));
-}
-function freeSystem(messages, brainContext = "", gating = true) {
-  const playbook = !gating || needsSalesPlaybook(messages) ? SALES_PLAYBOOK : SALES_PLAYBOOK.split("\nPRICE DISCIPLINE")[0].replace(/^.*\n/, "CONVERSATION VOICE\n");
+function freeSystem(messages, brainContext = "") {
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
   const asked = userTexts.slice(-3).join(" ");
   const priceAsked = wantsPrice(userTexts);
@@ -920,7 +911,7 @@ Rules:
 - General questions are welcome. You have no web search.
 - PHASE 2 PROBLEM-SOLVING: Clarify symptoms, expected versus actual behaviour, scope, timing and recent changes. Separate facts from possible causes; ask one useful question at a time; start with reversible, low-risk checks. For business workflows, understand the current process before recommending software. Do not claim live diagnosis without connected evidence. Never request passwords, OTPs, API keys or sensitive payment data. Do not advise destructive SQL, disabling security, deleting production data, changing DNS/SSL or deploying code; escalate those to an authorised operator.
 
-${playbook}
+${SALES_PLAYBOOK}
 
 ${signalNotes(userTexts, assistants)}
 
@@ -933,7 +924,7 @@ ${factsText}${brainContext ? "\n\n" + brainContext : ""}`;
 async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 18e3, freeMax = 900, brainContext = "", fastFirst = false }) {
   // Simple turns use the smaller fast model once; complex turns retain the stronger model-first path.
   const models = fastFirst ? ["@cf/meta/llama-3.1-8b-instruct-fast", FREE_MODELS[0]] : FREE_MODELS;
-  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext, env.PROMPT_GATING !== "off") : system }, ...(tools ? windowHistory(messages) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
+  const input = { messages: [{ role: "system", content: tools ? freeSystem(messages, brainContext) : system }, ...(tools ? windowHistory(messages) : messages)], max_tokens: Math.min(maxTokens, freeMax), temperature: 0.45 };
   let lastErr;
   for (const model of models) {
     const configuredTimeout = Number(env.AI_TIMEOUT_MS);
@@ -943,12 +934,9 @@ async function callFree(env, { system, messages, tools, maxTokens, timeoutMs = 1
       const r = await Promise.race([env.AI.run(model, input), new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), limitMs); })]);
       const text = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim();
       if (!text) throw new Error("empty_reply");
-      // Measurement only: sizes and token counts, never message content.
-      console.log("ai_usage", JSON.stringify({ model, system_chars: input.messages[0].content.length, history_messages: input.messages.length - 1, prompt_tokens: r?.usage?.prompt_tokens ?? null, completion_tokens: r?.usage?.completion_tokens ?? null }));
       return { content: [{ type: "text", text }], stop_reason: r?.usage?.completion_tokens >= input.max_tokens ? "max_tokens" : "end_turn", _model: model };
     } catch (e) {
       lastErr = Object.assign(new Error("free_ai_failed"), { detail: String(e.message).slice(0, 300) });
-      console.warn("ai_model_failed", model, lastErr.detail);
       // The Workers AI allowance is account-wide: another model would fail the same way, so do not waste time or quota on it.
       if (/neuron|daily|4006|quota|exceed/i.test(lastErr.detail)) break;
     } finally {
