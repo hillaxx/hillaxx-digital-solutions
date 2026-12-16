@@ -56,7 +56,7 @@ $('.wa',res).href=waLink('Hello Hillaxx Digital, I am '+st.who.toLowerCase()+' a
 $('[data-svc]',res).href='/'+(SLUG[pick.cat]||'websites');$('[data-r]',res).onclick=function(){st={};step()};box.appendChild(res);ev('matchmaker_result',{package:pick.name})}
 step();
 /* sticky mobile bar */
-var bar=el('<nav id="hxBar" aria-label="Quick actions"><a class="w" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I would like to discuss a project.')+'">WhatsApp</a><a class="p" href="/#contact">Start project</a><a href="/#services-pricing">Services</a></nav>');document.body.appendChild(bar);
+var bar=el('<nav id="hxBar" aria-label="Quick actions"><a class="w" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I would like to discuss a project.')+'">WhatsApp</a><a class="p" href="/#contact">Start project</a><a href="/#services-pricing">Services</a></nav>');if(!document.body.hasAttribute('data-no-quickbar'))document.body.appendChild(bar);
 })();
 /* ===== Prestige upgrade, Dec 2026 ===== */
 (function(){'use strict';

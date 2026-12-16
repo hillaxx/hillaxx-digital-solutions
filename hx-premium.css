@@ -1,0 +1,23 @@
+/* HILLAXX premium layer. Visual only; nothing here hides content. */
+:root{--hp-gold:#d8ad51;--hp-glow:#f3d58f;--hp-navy:#07182f}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+h3{letter-spacing:-.012em;text-wrap:balance}p{text-wrap:pretty}
+:is(.card,.hxp-card,.hxrs-card,.market-card,.project-card,.stack-card,.stat-card){position:relative;border-radius:10px;box-shadow:0 1px 2px #07182f0f,0 16px 40px -22px #07182f4d;transition:translate .35s,box-shadow .35s,border-color .35s}
+:is(.card,.hxp-card,.hxrs-card,.market-card,.project-card,.stack-card,.stat-card)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),#f3d58f2e,transparent 70%);opacity:0;transition:opacity .35s}
+header{backdrop-filter:saturate(1.4) blur(14px)}
+.navlinks a{background:linear-gradient(var(--hp-gold),var(--hp-gold)) 0 100%/0 2px no-repeat;transition:background-size .3s}
+.navlinks a:is(:hover,:focus-visible){background-size:100% 2px}
+:is(.btn,.navcta,.hxf-btn,.hxsv-btn,.hxrs-btn,.hx-filter):active{scale:.975}
+.project-card img{transition:scale .6s,clip-path .6s}
+.hx-mask{animation:hp-mask .7s ease-out both}
+@keyframes hp-mask{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.hx-swap{animation:hp-in .45s ease-out}
+@keyframes hp-in{from{opacity:.2;translate:0 12px}}
+.hero{background-size:140% 140%!important;animation:hp-drift 18s ease-in-out 2 alternate}
+@keyframes hp-drift{to{background-position:100% 60%}}
+blockquote,[class*="review"] p{-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere}
+@media(hover:hover){
+:is(.card,.hxp-card,.hxrs-card,.market-card,.project-card,.stack-card,.stat-card):hover{translate:0 -4px;box-shadow:0 28px 55px -24px #07182f73;border-color:#d8ad5199}
+:is(.card,.hxp-card,.hxrs-card,.market-card,.project-card,.stack-card,.stat-card):hover::after{opacity:1}
+.project-card:hover img{scale:1.035}}
+@media(prefers-reduced-motion:reduce){.hero,.hx-mask,.hx-swap{animation:none!important}*{transition:none!important}}

@@ -17,3 +17,15 @@ body:not([class]) .hero h1{font-size:clamp(36px,6.4vw,70px);line-height:1.06;fon
 /* portal and legal pages: same identity, no motion on forms */
 body.hx-plain :is(input,select,textarea){border-radius:10px}
 body.hx-plain button{border-radius:999px}
+
+/* ===== Signature layer, 16 Dec 2026: visual only ===== */
+body[data-no-quickbar]{padding-bottom:0!important}
+body[data-no-quickbar] #hx-top{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+h1,h2{letter-spacing:-.01em!important}
+body[data-no-quickbar] .hero{position:relative;isolation:isolate;border-bottom:1px solid #d8ad5180}
+body[data-no-quickbar] .hero h1{font-weight:700!important;line-height:1.1!important}
+body[data-no-quickbar] .hero h1 span{display:block;margin-top:.5em;font-size:.55em;color:#f3d58f}
+.btn.gold,.navcta,.hxf-btn.primary{background-image:linear-gradient(110deg,#b98a2f,#f3d58f 45%,#d8ad51)!important;color:#07182f!important;border-color:#f3d58f!important}
+.hxsv-btn,.btn,.hxf-btn,.hxrs-btn{border-radius:6px!important}
+.project-card,.gallery-item{border-radius:8px}
