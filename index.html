@@ -467,19 +467,6 @@ button,a,.navlinks a,.nav-portal-link{touch-action:manipulation}
 #hillaxx-client-reviews{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(216,173,81,.12),transparent 52%),linear-gradient(180deg,#f7f8fb 0%,#f2f4f7 100%)!important;padding-top:82px!important;padding-bottom:82px!important;}
 #hillaxx-client-reviews h2{color:#142b45!important;font-weight:850;letter-spacing:-.035em;text-wrap:balance}
 #hillaxx-review-summary{font-size:13px;font-weight:700;color:#536170!important;}
-
-#hillaxx-review-list.hx-review-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;max-width:1160px;margin:0 auto}
-#hillaxx-review-list .hx-review-card{height:100%;min-width:0;background:#fff;border:1px solid #e4e8ee;border-top:3px solid #c49a43;border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(20,43,69,.065);display:flex;flex-direction:column;gap:16px}
-#hillaxx-review-list .hx-review-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#hillaxx-review-list .hx-review-stars{color:#c49a43;letter-spacing:.12em;font-size:17px}
-#hillaxx-review-list .hx-review-source{font-size:10px;font-weight:750;color:#557064;background:#edf6f1;border:1px solid #d7e9de;border-radius:999px;padding:5px 9px}
-#hillaxx-review-list .hx-review-quote{display:block!important;visibility:visible!important;opacity:1!important;color:#344054!important;font-size:14px!important;line-height:1.85!important;margin:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-#hillaxx-review-list .hx-review-meta{display:flex;flex-direction:column;gap:4px;margin-top:auto;padding-top:13px;border-top:1px solid #edf0f4}
-#hillaxx-review-list .hx-review-name{color:#142b45;font-size:14px;font-weight:850}
-#hillaxx-review-list .hx-review-details{color:#748094;font-size:11px}
-#hillaxx-review-list .hx-review-empty{grid-column:1/-1;color:#667085;padding:18px;text-align:center}
-@media(max-width:700px){#hillaxx-review-list.hx-review-grid{grid-template-columns:1fr}#hillaxx-review-list .hx-review-card{padding:20px}}
-
 .hx-review-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;max-width:1160px;margin:0 auto;}
 #hillaxx-review-list{display:flex!important;gap:18px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 2px 18px;scrollbar-width:thin;scrollbar-color:#c7a15b transparent;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;}
 #hillaxx-review-list article{flex:0 0 calc((100% - 36px)/3);min-width:260px;scroll-snap-align:start;background:#fff!important;border:1px solid #e4e8ee!important;border-top:3px solid #c49a43!important;border-radius:18px!important;padding:24px!important;box-shadow:0 12px 30px rgba(20,43,69,.065)!important;}
@@ -604,27 +591,32 @@ main #technology .stack-card h3{margin:0}
 .project-card .hxpc{display:grid;place-items:center;height:150px;color:#f0c96b;background:radial-gradient(420px 160px at 20% 0%,rgba(15,118,110,.35),transparent 65%),radial-gradient(300px 140px at 100% 100%,rgba(216,173,81,.18),transparent 65%),linear-gradient(145deg,#06152b,#0f2a4c);border-bottom:3px solid #d8ad51;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .project-card .hxpc svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 </style>
+<style>@view-transition{navigation:auto}</style><script src="/hx-fade.js" defer></script>
+<link rel="stylesheet" href="/hx-lux.css">
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <a aria-label="Hillaxx Digital Solutions home" class="brand" href="#top">
 <img class="mark" src="/logo-89489aac00.webp" alt="" width="40" height="40"/>
 <span><strong>HILLAXX</strong><small>DIGITAL SOLUTIONS</small></span></a>
-<nav class="navlinks" id="primary-navigation" aria-label="Main navigation"><a href="#services-pricing">Services</a><a href="#projects">Projects</a><a href="#technology">Technology</a><a href="#why-hillaxx">Why Hillaxx</a><a href="#resources">Resources</a><a href="#contact">Contact</a><a class="nav-portal-link" href="/client-portal">Client Portal</a></nav>
+<nav class="navlinks" id="primary-navigation" aria-label="Main navigation"><a href="#services-pricing">Services</a><a href="#projects">Projects</a><a href="#technology">Technology</a><a href="#why-hillaxx">Why Hillaxx</a><a href="#contact">Contact</a><a class="nav-portal-link" href="/client-portal">Client Portal</a></nav>
 <button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation" onclick="toggleHillaxxNav()"><span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span></button>
 <div class="nav-portal-actions"><a class="navcta" href="#contact">Start your project</a></div>
 </div></header>
 <main id="top">
 <section class="hero"><div class="wrap hero-grid">
-<div><div class="eyebrow">Web Development · Custom Software · Android Apps</div><h1>Digital Solutions That Make Your Business Work Smarter. <span>Websites. Applications. Business Management Systems.</span></h1>
-<p>Your website should do more than look good. It should build trust, explain your value and make it easy for customers to take action. Hillaxx Digital Solutions creates high-performing websites, online stores, booking experiences and business systems designed around the way you work.</p><p class="hero-sub">We design and develop professional digital solutions that help businesses and organisations manage operations, serve customers and grow with confidence.</p><p class="hero-legacy-copy">From the first impression to the final enquiry, every detail should move your business forward.</p>
-<div class="hero-actions"><a class="btn gold" href="#contact">Get a free project quotation</a><a class="btn ghost" href="#projects">Explore our work</a><a class="btn ghost hx-wa" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%2C%20I%27d%20like%20to%20discuss%20a%20project." rel="noopener" target="_blank">Chat on WhatsApp</a><a class="hero-textlink" href="#services-pricing">Explore our services</a><a class="hero-textlink" href="#resources">Free planning resources</a></div><ul class="hx-proof" aria-label="Who we serve"><li><a href="#projects">IWDA Connect: a real, live system</a></li><li>Associations, chamas &amp; SACCOs</li><li>Businesses &amp; entrepreneurs</li><li>International clients</li></ul>
+<div><div class="eyebrow">Web Development · Custom Software · Android Apps</div><h1>Digital solutions that make your business work smarter. <span>Websites. Apps. Business systems.</span></h1>
+<p class="hero-sub">We design and develop professional digital solutions that help businesses and organisations manage operations, serve customers and grow with confidence.</p>
+<div class="hero-actions"><a class="btn gold" href="#contact">Start your project</a><a class="btn ghost" href="#projects">Explore our work</a><a class="btn ghost hx-wa" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%2C%20I%27d%20like%20to%20discuss%20a%20project." rel="noopener" target="_blank">Chat on WhatsApp</a><a class="hero-textlink" href="#services-pricing">Explore our services</a></div><ul class="hx-proof" aria-label="Who we serve"><li><a href="#projects">IWDA Connect: a real, live system</a></li><li>Associations, chamas &amp; SACCOs</li><li>Businesses &amp; entrepreneurs</li><li>International clients</li></ul>
 </div>
 <div aria-label="Founder portrait and introduction" class="founder-card">
 <img alt="Hillary Kilonzo, founder of Hillaxx Digital Solutions, in a professional black suit and white shirt" class="founder-photo" decoding="async" fetchpriority="high" height="800" loading="eager" src="/img-b5d6a42938.webp" width="640"/>
 <div class="founder-caption"><div><b>Hillary Kilonzo</b><small>Founder · Full-Stack Developer</small></div><span class="founder-seal">The founder</span></div>
 </div>
 </div></section>
+<div class="hx-stats"><div><b>5</b>types of digital solution</div><div><b>8</b>step delivery process</div><div><b>3</b>selected projects</div></div>
+<section class="hx-cases" aria-labelledby="hx-cases-h"><div class="wrap"><h2 id="hx-cases-h">Case studies</h2><div class="hx-case-grid"><article><h3>ILATU Association website</h3><p>A public website for a welfare and development association.</p><p>Pages for leadership, activities and photos, with an admin area to manage content.</p><a href="#projects">View project →</a></article><article><h3>IWDA Connect</h3><p>A web application for association management.</p><p>Live and in real use.</p><a href="#projects">View project →</a></article><article><img data-from="hxJoselleProjectSlides" alt="Joselle Online Store screenshot" hidden><h3>Joselle Online Store</h3><p>An online store project.</p><p>See the project screenshots for the shopping experience.</p><a href="#hxJoselleProjectSlides">View screenshots →</a></article></div><p class="hx-note">Disclosure: our founder serves as Treasurer of IWDA.</p></div></section>
+
 <div class="trustline"><div class="wrap trustgrid">
 <div class="trustitem"><span class="trusticon">◇</span><div><b>Designed around real workflows</b><small>Not just attractive screens</small></div></div>
 <div class="trustitem"><span class="trusticon">⌘</span><div><b>Full-stack thinking</b><small>Interfaces, data and application logic</small></div></div>
@@ -735,145 +727,51 @@ main #technology .stack-card h3{margin:0}
 <article class="market-card"><span class="market-label">INTERNATIONAL</span><h3>Professional remote development</h3><p>Work with a digital solutions consultant on websites, custom applications and business systems. Scope is confirmed before work begins.</p><a href="#services-pricing">Explore our services ↗</a></article>
 </div>
 </div></section>
+<section class="process-section" id="how-we-work">
+<div class="wrap">
+<div class="section-kicker">A clear path from idea to delivery</div>
+<h2 class="section-title">A clear path from first conversation to launch.</h2>
+<p class="section-sub">You stay informed about the scope, progress and decisions at every stage.</p>
+<ol class="process-grid">
+<li><span>01</span><h3>Discover</h3><p>Discuss your goals, users, requirements and budget.</p></li>
+<li><span>02</span><h3>Define</h3><p>Agree on deliverables, exclusions, quotation and timeline.</p></li>
+<li><span>03</span><h3>Develop</h3><p>Build the agreed solution and share progress for review.</p></li>
+<li><span>04</span><h3>Test &amp; refine</h3><p>Check key workflows, address agreed revisions and prepare handover.</p></li>
+<li><span>05</span><h3>Handover &amp; support</h3><p>Complete handover and discuss optional ongoing care.</p></li>
+</ol>
+<p class="process-note">Delivery timelines depend on scope, integrations, content readiness and review turnaround. These are confirmed in the project quotation.</p>
+</div></section>
+<!-- HILLAXX approved client reviews: additive section -->
 <section id="hillaxx-client-reviews" aria-labelledby="hillaxx-reviews-title" style="padding:76px 5%;background:#f7f8fb;color:#172033">
   <div style="max-width:1160px;margin:0 auto">
     <div style="max-width:700px;margin:0 auto 34px;text-align:center">
       <p style="margin:0 0 10px;color:#9a7137;font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:.76rem">Client feedback</p>
-      <h2 id="hillaxx-reviews-title" style="font-size:clamp(2rem,4vw,3rem);line-height:1.12;margin:0 0 12px">What Our Clients Say</h2>
-      <p style="color:#667085;line-height:1.7;margin:0">Honest feedback from clients who have chosen to share their experience with HILLAXX.</p>
-      <div id="hillaxx-review-summary" style="margin-top:16px;color:#475467" aria-live="polite">Loading client experiences…</div>
+      <h2 id="hillaxx-reviews-title" style="font-size:clamp(2rem,4vw,3rem);line-height:1.12;margin:0 0 12px">Trusted by Clients. Built for Results.</h2>
+      <p style="color:#667085;line-height:1.7;margin:0">A selection of reviews shared by clients and published after moderation.</p>
+      <div id="hillaxx-review-summary" style="margin-top:16px;color:#475467" aria-live="polite">Loading approved reviews…</div>
     </div>
-    <div id="hillaxx-review-list" class="hx-review-grid" role="list" aria-label="Client testimonials"><p class="hx-review-empty">Client experiences will appear here.</p></div><div class="hx-review-actions"><a class="hx-review-primary" href="#contact">Start Your Project <span aria-hidden="true">↗</span></a><a class="hx-review-secondary" href="/client-reviews">Leave a Review <span aria-hidden="true">↗</span></a></div>
+    <div class="hx-review-carousel" role="region" aria-label="Published client reviews"><button class="hx-review-arrow" id="hillaxx-review-prev" type="button" aria-label="Previous client reviews">‹</button><div id="hillaxx-review-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px"><p style="color:#667085">Approved client reviews will appear here.</p></div><button class="hx-review-arrow" id="hillaxx-review-next" type="button" aria-label="Next client reviews">›</button></div><div class="hx-review-actions"><a class="hx-review-primary" href="#contact">Start Your Project <span aria-hidden="true">↗</span></a><a class="hx-review-secondary" href="/client-reviews">Leave a Review <span aria-hidden="true">↗</span></a></div>
   </div>
 </section>
-<!-- HILLAXX approved client reviews: additive section -->
-
 <section id="confidence" class="hxc" aria-labelledby="hxc-h"><div class="wrap"><header class="hxc-head"><div class="hxc-kicker">Questions &amp; confidence</div><h2 id="hxc-h">Know exactly what to expect before you commit.</h2></header><ul class="hxc-pillars"><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6"/></svg></span><strong>Written quotation</strong><span>Scope and costs confirmed first</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18 M16.5 7.5C15.5 6.3 13.9 5.8 12 5.8c-2.2 0-3.8 1-3.8 2.7 0 4 8 1.9 8 6 0 1.8-1.7 2.8-4.2 2.8-2 0-3.7-.6-4.8-1.9"/></svg></span><strong>50% / 50% payments</strong><span>Deposit, then balance at handover</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8 M12 18v3"/></svg></span><strong>Private client portal</strong><span>Track milestones and updates</span></li><li><span class="hxc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg></span><strong>Direct support</strong><span>WhatsApp or email</span></li></ul><div class="hxc-grid"><details class="hxc-item"><summary><span class="hxc-n">01</span><span class="hxc-q">How does payment work?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">A 50% deposit confirms the agreed scope and reserves your project start. The remaining 50% is due at the agreed handover milestone, before final handover of deliverables and access, as set out in your agreement.</div></details><details class="hxc-item"><summary><span class="hxc-n">02</span><span class="hxc-q">Are the prices final?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Prices are starting guides, not a binding quote. The final price depends on your confirmed requirements, content readiness, integrations, data migration, security, hosting and delivery complexity. Your written quotation confirms deliverables, integrations, hosting and domain costs, third-party fees, timeline and support before you commit.</div></details><details class="hxc-item"><summary><span class="hxc-n">03</span><span class="hxc-q">Are there discounts?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Limited discounts exist: selected startup incentives of up to 5%, eligible community or nonprofit projects of up to 10% on limited-scope packages, and referral rewards as service credits. All are subject to eligibility and availability.</div></details><details class="hxc-item"><summary><span class="hxc-n">04</span><span class="hxc-q">Are hosting, domains and third-party fees included?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Not by default. Domain registration, hosting, subscriptions, payment gateway charges, SMS/email usage and other external expenses are identified separately unless your proposal explicitly includes them.</div></details><details class="hxc-item"><summary><span class="hxc-n">05</span><span class="hxc-q">What does maintenance cover?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Maintenance can include website and application health checks, updates, backup verification, minor content changes, troubleshooting and agreed technical support. The exact services depend on your selected maintenance package, platform access, technical setup and agreed service hours. Hosting, paid licences and third-party subscriptions are charged separately unless your written agreement states that they are included.</div></details><details class="hxc-item"><summary><span class="hxc-n">06</span><span class="hxc-q">How do I choose the right package?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Start with the main outcome you need. Share your business type, users, essential features and any existing platform; a suitable package and scope can then be recommended.</div></details><details class="hxc-item"><summary><span class="hxc-n">07</span><span class="hxc-q">Can I request features outside a package?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Yes. Additional features, pages, integrations and complex workflows can be scoped and priced separately before any extra work is started.</div></details><details class="hxc-item"><summary><span class="hxc-n">08</span><span class="hxc-q">Can a project be delivered in phases?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Where the requirements allow it, a project can be divided into practical phases with separate deliverables and budgets, agreed in the proposal.</div></details><details class="hxc-item"><summary><span class="hxc-n">09</span><span class="hxc-q">Do you guarantee sales or business results?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">No specific commercial result is guaranteed. The work is focused on the agreed design, functionality, quality checks and technical deliverables.</div></details><details class="hxc-item"><summary><span class="hxc-n">10</span><span class="hxc-q">Can I follow my project?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Clients receive a private client portal to view their projects, track milestones, read updates and submit reviews. Access is through an approved account.</div></details><details class="hxc-item"><summary><span class="hxc-n">11</span><span class="hxc-q">How do I get started?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Send an enquiry or message us on WhatsApp. We review your requirements and then provide a written quotation for your approval.</div></details><details class="hxc-item"><summary><span class="hxc-n">12</span><span class="hxc-q">Ownership and revisions?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Review rounds and deliverables are recorded in your accepted written quotation or agreement, and packages list the revision rounds they include. Ownership and handover arrangements, such as source files, credentials, licences and third-party assets, are also specified in that agreement rather than assumed. Changes requested after scope approval may affect cost and delivery time. See the <a href="/terms-premium">terms</a> for detail.</div></details><details class="hxc-item"><summary><span class="hxc-n">13</span><span class="hxc-q">How is my information handled?</span><span class="hxc-pm" aria-hidden="true"></span></summary><div class="hxc-a">Details you send through the enquiry form are sent to Hillaxx&#8217;s connected backend service so we can reply to you. A draft of some answers may be kept in your browser on your own device until you clear it. Read the <a href="/privacy-premium">privacy policy</a> and the <a href="/terms-premium">terms</a> for full detail.</div></details></div></div></section>
-<section class="hxrs" id="resources" aria-labelledby="hxrs-h">
-<style>
-.hxrs{scroll-margin-top:84px;background:#f7f8fb;padding:clamp(56px,7vw,92px) 0;border-top:1px solid #e5eaf1}
-.hxrs .hxrs-sub{max-width:720px;color:#536170;font-size:16px;line-height:1.55;margin:0 0 28px}
-.hxrs .hxrs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.hxrs .hxrs-card{display:flex;flex-direction:column;background:#fff;border:1px solid #d8ad51;border-radius:18px;padding:24px 22px 22px;box-shadow:0 10px 28px rgba(7,24,47,.08)}
-.hxrs .hxrs-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fff8e8;color:#8a6420;border:1px solid #ecd9a8;margin-bottom:14px}
-.hxrs .hxrs-tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0F766E;margin:0 0 6px}
-.hxrs .hxrs-card h3{margin:0 0 8px;font-size:19px;line-height:1.25;color:#0b2545}
-.hxrs .hxrs-d{margin:0 0 18px;color:#44546a;font-size:14.5px;line-height:1.55}
-.hxrs .hxrs-btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:10px;background:#07182f;color:#fff!important;font-weight:750;font-size:14px;text-decoration:none;border:1px solid #07182f;min-height:46px}
-.hxrs .hxrs-btn:hover,.hxrs .hxrs-btn:focus-visible{background:#15385f;border-color:#d8ad51}
-.hxrs .hxrs-note{margin:26px 0 0;color:#536170;font-size:14.5px}
-.hxrs .hxrs-note a{color:#0F766E;font-weight:700;text-decoration:underline}
-@media(max-width:900px){.hxrs .hxrs-grid{grid-template-columns:1fr}}
-</style>
-<div class="wrap">
-<span class="section-kicker">Free resources</span>
-<h2 class="section-title" id="hxrs-h">Plan your project before you commit to anything</h2>
-<div class="hxrs-sub">Download, complete and send us a brief for a written quotation.</div>
-<div class="hxrs-grid">
-<article class="hxrs-card"><div class="hxrs-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="hxrs-tag">PDF · 6 pages</div><h3>Company profile</h3><div class="hxrs-d">Who we are, what we build and how we work.</div><a class="hxrs-btn" href="/hillaxx-company-profile.pdf" download>Download company profile <span aria-hidden="true">↓</span></a></article>
-<article class="hxrs-card"><div class="hxrs-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/></svg></div><div class="hxrs-tag">PDF · 5 pages</div><h3>Website planning checklist</h3><div class="hxrs-d">Goals, users, content, features, security and budget.</div><a class="hxrs-btn" href="/hillaxx-website-planning-checklist.pdf" download>Download checklist <span aria-hidden="true">↓</span></a></article>
-<article class="hxrs-card"><div class="hxrs-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div><div class="hxrs-tag">Online form</div><h3>Project brief</h3><div class="hxrs-d">Answer online, then send it to us on WhatsApp or email.</div><a class="hxrs-btn" href="/client-intake.html">Open the project brief <span aria-hidden="true">→</span></a></article>
-</div>
-<div class="hxrs-note">Not sure where to start? <a href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions.%20I%27d%20like%20help%20planning%20a%20digital%20project." rel="noopener" target="_blank">Chat with us on WhatsApp</a></div>
-</div></section>
 <section class="cta" id="contact"><div class="wrap cta-inner"><div><h2>Ready to win more business online?</h2><p>Share your goals and we will help you identify the right digital solution, understand the scope and take the next step with confidence. Get a clear conversation started about your website, online store, booking platform or business system.</p></div><a class="btn gold" href="https://wa.me/254746064990?text=Hello%20Hillaxx%20Digital%20Solutions%2C%20I%27d%20like%20to%20discuss%20a%20digital%20project.">Get started on WhatsApp ↗</a></div></section>
-<script id="hillaxx-public-reviews-loader">
+<script>
 (()=>{'use strict';
  const section=document.getElementById('hillaxx-client-reviews');
  const summary=document.getElementById('hillaxx-review-summary');
- const list=document.getElementById('hillaxx-review-list');
- if(!section||!summary||!list)return;
- const escDate=value=>{
-  if(!value)return '';
-  const d=new Date(value);
-  return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(d);
+ if(!section||!summary)return;
+ let started=false;
+ const loadScript=(src)=>new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src=src;script.async=true;
+   script.onload=resolve;script.onerror=()=>reject(new Error('A review component could not be loaded.'));
+   document.head.appendChild(script);
+ });
+ const start=async()=>{
+   if(started)return;started=true;
+   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0');await loadScript('portal-config.js');await loadScript('hillaxx-public-reviews.js');}
+   catch(error){summary.textContent='Client reviews are temporarily unavailable. Please try again later.';}
  };
- const load=async()=>{
-  summary.textContent='Loading client experiences…';
-  try{
-   if(!window.supabase||!window.HILLAXX_PORTAL_CONFIG)throw new Error('Review service configuration is unavailable.');
-   const cfg=window.HILLAXX_PORTAL_CONFIG;
-   const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-   const pageSize=500, rows=[];
-   for(let offset=0;;offset+=pageSize){
-    const {data,error}=await db.from('hillaxx_client_reviews')
-     .select('id,project_id,rating,review_text,display_name,show_name,created_at')
-     .eq('status','approved').eq('show_name',true)
-     .not('display_name','is',null)
-     .order('created_at',{ascending:false})
-     .range(offset,offset+pageSize-1);
-    if(error)throw error;
-    const batch=data||[];
-    rows.push(...batch.filter(r=>String(r.display_name||'').trim()&&String(r.review_text||'').trim()));
-    if(batch.length<pageSize)break;
-   }
-   if(!rows.length){
-    summary.textContent='No client testimonials are available yet.';
-    list.innerHTML='<p class="hx-review-empty">Client experiences will appear here when clients choose to share their name and feedback.</p>';
-    return;
-   }
-   const projectIds=[...new Set(rows.map(r=>r.project_id).filter(Boolean))];
-   const projectNames={};
-   if(projectIds.length){
-    try{
-     for(let i=0;i<projectIds.length;i+=100){
-      const {data:projects,error}=await db.from('portal_projects').select('id,title').in('id',projectIds.slice(i,i+100));
-      if(!error)(projects||[]).forEach(p=>{projectNames[p.id]=p.title;});
-     }
-    }catch(_){/* Project titles are optional when public project access is restricted. */}
-   }
-   const average=rows.reduce((sum,r)=>sum+Number(r.rating||0),0)/rows.length;
-   summary.textContent=average.toFixed(1)+' / 5 · Based on '+rows.length+' client '+(rows.length===1?'review':'reviews');
-   list.replaceChildren();
-   rows.forEach(r=>{
-    const card=document.createElement('article');card.className='hx-review-card';
-    const top=document.createElement('div');top.className='hx-review-card-top';
-    const stars=document.createElement('div');stars.className='hx-review-stars';
-    stars.textContent='★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)));
-    stars.setAttribute('aria-label',String(r.rating)+' out of 5 stars');
-    const source=document.createElement('span');source.className='hx-review-source';source.textContent='Client-submitted review';
-    top.append(stars,source);
-    const quote=document.createElement('p');quote.className='hx-review-quote';quote.textContent=r.review_text;
-    const meta=document.createElement('div');meta.className='hx-review-meta';
-    const name=document.createElement('strong');name.className='hx-review-name';name.textContent=r.display_name;
-    const details=document.createElement('span');details.className='hx-review-details';
-    const project=projectNames[r.project_id]||'Project experience';
-    const date=escDate(r.created_at);
-    details.textContent=[project,date].filter(Boolean).join(' · ');
-    meta.append(name,details);
-    card.append(top,quote,meta);list.append(card);
-   });
-  }catch(error){
-   console.error('HILLAXX public reviews:',error);
-   summary.textContent='Client reviews are temporarily unavailable. Please try again later.';
-   list.innerHTML='<p class="hx-review-empty">We could not load client reviews right now. Please try again later.</p>';
-  }
- };
- const init=async()=>{
-  try{
-   if(!window.supabase){
-    await new Promise((resolve,reject)=>{
-     const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
-    });
-   }
-   if(!window.HILLAXX_PORTAL_CONFIG){
-    await new Promise((resolve,reject)=>{
-     const s=document.createElement('script');s.src='/portal-config.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
-    });
-   }
-   await load();
-  }catch(error){
-   console.error('HILLAXX review initialization:',error);
-   summary.textContent='Client reviews are temporarily unavailable. Please try again later.';
-   list.innerHTML='<p class="hx-review-empty">We could not load client reviews right now. Please try again later.</p>';
-  }
- };
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{
-   if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();init();}
-  },{rootMargin:'500px 0px'});
-  observer.observe(section);
- }else init();
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();start();}},{rootMargin:'700px 0px'});observer.observe(section);}else{start();}
 })();
 </script>
 </main>
@@ -951,7 +849,8 @@ async function load(){try{const {data,error}=await sb.from('portfolio_showcase_p
 </script>
 <style id="hillaxx-dynamic-portfolio-styles">.hx-dynamic-project{overflow:hidden}.hx-dynamic-gallery{display:flex;gap:12px;overflow-x:auto;padding:0 20px 18px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.hx-dynamic-slide{flex:0 0 min(78%,290px);margin:0;scroll-snap-align:start}.hx-dynamic-slide img{display:block;width:100%;height:260px;object-fit:contain;background:#f3f6f8;border:1px solid #e1e8ee;border-radius:12px}.hx-dynamic-slide figcaption{font-size:11px;color:#68798a;padding:6px 2px}.hx-dynamic-tech{display:flex;flex-wrap:wrap;gap:6px}.hx-dynamic-tech span{font-size:10px;font-weight:800;color:#29455f;background:#eef3f6;border-radius:999px;padding:5px 8px}@media(max-width:600px){.hx-dynamic-slide{flex-basis:84%}.hx-dynamic-slide img{height:230px}}</style>
 
+<script id="hillaxx-review-carousel-controls">
+(()=>{'use strict';const list=document.getElementById('hillaxx-review-list');if(!list)return;const step=()=>Math.max(280,list.clientWidth*.88);const move=dir=>list.scrollBy({left:dir*step(),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.getElementById('hillaxx-review-prev')?.addEventListener('click',()=>move(-1));document.getElementById('hillaxx-review-next')?.addEventListener('click',()=>move(1));})();
+</script>
 
-
-<script defer src="/hillaxx-ai.js?v=20261210-16"></script>
 <script defer src="/conversion.js"></script></body></html>

@@ -37,7 +37,7 @@ cfg(function(c){if(!c)return fail();var ctl=new AbortController(),to=setTimeout(
 fetch(c.supabaseUrl+'/rest/v1/enquiries',{method:'POST',signal:ctl.signal,headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(d)}).then(function(r){clearTimeout(to);if(r.status===201){try{localStorage.removeItem(KEY)}catch(e){}$('.hxq-box>h3',ov).hidden=true;$('.hxq-mode',ov).hidden=true;$('.hxq-box>p',ov).hidden=true;f.innerHTML='<h3>'+(mode==='con'?'Consultation request received':'Enquiry received')+'</h3><p>Thank you, '+d.name.replace(/[<>&]/g,'')+'. '+(mode==='con'?'Your request has been saved. It is not a confirmed appointment yet; we will contact you to confirm a time.':'Your enquiry has been saved. We will contact you on the details you gave.')+'</p><div class="hxq-act"><a class="hxq-b wa" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I just sent an enquiry through your website ('+d.service+').')+'">Also message us on WhatsApp</a><button class="hxq-b alt" type="button" onclick="this.closest(\'.hxq-ov\').remove();document.body.style.overflow=\'\'">Close</button></div>';ev('enquiry_completed',{service:d.service})}else fail()}).catch(function(){clearTimeout(to);fail()})})})}
 window.hxOpenEnquiry=open;window.hxCloseEnquiry=close;try{var q=new URLSearchParams(location.search);if(q.has('enquiry')||q.has('consult'))setTimeout(function(){open({pkg:q.get('enquiry')||'',consult:q.has('consult')})},600)}catch(e){}
 /* triggers: nav + hero "Start your project", package quote buttons */
-document.addEventListener('click',function(e){var a=e.target.closest('a.navcta,.hero-actions a[href="#contact"]');if(a){e.preventDefault();open()}},true);
+document.addEventListener('click',function(e){var a=e.target.closest('a.navcta,.hero-actions a[href="#contact"],#hxBar a.p');if(a){e.preventDefault();open()}},true);
 
 /* matchmaker */
 var NEED={'A website':['websites'],'An online store':['ecommerce','store'],'Online bookings':['booking'],'A business or membership system':['systems'],'An Android app':['android','mobile']};
@@ -55,4 +55,29 @@ $('.hxq-b',res).onclick=function(){open({pkg:pick.name,msg:'I am '+st.who.toLowe
 $('.wa',res).href=waLink('Hello Hillaxx Digital, I am '+st.who.toLowerCase()+' and need '+key.toLowerCase()+'. The suggested package was '+pick.name+'. Please advise.');
 $('[data-svc]',res).href='/'+(SLUG[pick.cat]||'websites');$('[data-r]',res).onclick=function(){st={};step()};box.appendChild(res);ev('matchmaker_result',{package:pick.name})}
 step();
+/* sticky mobile bar */
+var bar=el('<nav id="hxBar" aria-label="Quick actions"><a class="w" target="_blank" rel="noopener" href="'+waLink('Hello Hillaxx Digital, I would like to discuss a project.')+'">WhatsApp</a><a class="p" href="/#contact">Start project</a><a href="/#services-pricing">Services</a></nav>');document.body.appendChild(bar);
+})();
+/* ===== Prestige upgrade, Dec 2026 ===== */
+(function(){'use strict';
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function make(tag,id){var e=document.createElement(tag);e.id=id;document.body.appendChild(e);return e}
+var bar=make('div','hx-progress'),top_=make('button','hx-top');top_.type='button';top_.textContent='↑';top_.setAttribute('aria-label','Back to top');
+function up(){var h=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(h>0?scrollY/h:0)+')';top_.hidden=scrollY<700}
+addEventListener('scroll',up,{passive:true});top_.onclick=function(){scrollTo({top:0,behavior:calm?'auto':'smooth'})};up();
+/* full-screen viewer with swipe */
+var list=[].slice.call(document.querySelectorAll('.project-card img,.gallery-item img')).filter(function(i){return !i.closest('a,button,[onclick]')});
+if(!list.length||!window.HTMLDialogElement)return;
+var d=make('dialog','hx-view'),img=document.createElement('img'),n=document.createElement('p'),at=0,x=0;d.appendChild(img);d.appendChild(n);
+function show(i){at=(i+list.length)%list.length;img.src=list[at].currentSrc||list[at].src;img.alt=list[at].alt;n.textContent=(at+1)+' of '+list.length;if(!calm)img.animate([{opacity:0},{opacity:1}],450)}
+[['‹','Previous',function(){show(at-1)}],['✕','Close',function(){d.close()}],['›','Next',function(){show(at+1)}]].forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent=a[0];b.setAttribute('aria-label',a[1]);b.onclick=a[2];d.appendChild(b)});
+list.forEach(function(el,i){el.classList.add('hx-zoom');el.tabIndex=0;function open(){show(i);d.showModal()}el.addEventListener('click',open);el.addEventListener('keydown',function(e){if(e.key==='Enter')open()})});
+d.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+d.addEventListener('touchstart',function(e){x=e.touches[0].clientX},{passive:true});
+d.addEventListener('touchend',function(e){var m=e.changedTouches[0].clientX-x;if(Math.abs(m)>45)show(at+(m<0?1:-1))},{passive:true});
+})();
+(function(){'use strict';
+document.querySelectorAll('img[data-from]').forEach(function(i){var x=document.querySelector('#'+i.getAttribute('data-from')+' img');if(x&&x.getAttribute('src')){i.src=x.getAttribute('src');i.hidden=false}});
+/* shorter home page: technology and markets open on tap */
+[['technology','Our technology'],['markets','Who and where we serve']].forEach(function(a){var s=document.getElementById(a[0]);if(!s)return;var d=document.createElement('details'),m=document.createElement('summary');d.className='hx-more';m.textContent=a[1]+' +';s.before(d);d.append(m,s);function open(){if(location.hash==='#'+a[0])d.open=true}addEventListener('hashchange',open);open()});
 })();
