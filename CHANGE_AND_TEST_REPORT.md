@@ -16,3 +16,9 @@
 ## Not verified
 - Real images, sending an enquiry, portal sign-in, Supabase data, uploads and compression
 - Speed score, screen reader, real phones, live hosting
+
+## Chatbot added
+- Newer home page used as the base. _worker.js and hillaxx-ai.js included unchanged.
+- Widget on public pages (not portal or admin pages).
+- PASS: syntax; widget opens at phone width and shows a MOCK reply; static page served by worker; cross-site chat request refused (403).
+- NOT VERIFIED: real AI replies, languages, enquiry storage, email, rate limits, Cloudflare bindings.
